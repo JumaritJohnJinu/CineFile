@@ -1,0 +1,105 @@
+
+/* ===== GLOBAL STYLING ===== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background: #0b0b12;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    text-align: center;
+}
+
+/* ===== MAIN HEADING ===== */
+
+h1 {
+    font-size: 42px;
+    color: #a78bfa;
+    padding-top: 100px;
+    letter-spacing: 2px;
+}
+
+/* ===== HERO SECTION ===== */
+
+h2 {
+    font-size: 32px;
+    margin-top: 35px;
+    margin-bottom: 15px;
+}
+
+p {
+    color: #aaa8bb;
+    font-size: 16px;
+    margin-bottom: 25px;
+}
+
+/* ===== SEARCH BAR ===== */
+
+input {
+    width: 350px;
+    max-width: 85%;
+    padding: 16px;
+    border: 1px solid #38334d;
+    border-radius: 10px;
+    background: #191725;
+    color: white;
+    font-size: 15px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 12px #8b5cf655;
+}
+
+input::placeholder {
+    color: #888398;
+}
+
+/* ===== BUTTON ===== */
+
+button {
+    padding: 16px 25px;
+    margin-left: 10px;
+    border: none;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 20px #8b5cf677;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+
+@media (max-width: 600px) {
+
+    h1 {
+        font-size: 32px;
+        padding-top: 70px;
+    }
+
+    h2 {
+        font-size: 24px;
+    }
+
+    input {
+        width: 90%;
+    }
+
+    button {
+        margin: 15px 0;
+        width: 90%;
+    }
+}
