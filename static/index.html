@@ -1,25 +1,78 @@
 
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>CineFile | Discover Movies</title>
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>CineFile | AI Movie Recommendations</title>
 
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
-    <h1>🎬 CineFile</h1>
+    <!-- WEBSITE HEADER -->
 
-    <h2>Your Next Favourite Movie Awaits.</h2>
+    <header>
+        <h1>🎬 CineFile</h1>
 
-    <p>Discover movies you'll love with the power of AI.</p>
+        <p>Your Next Favourite Movie Awaits.</p>
+    </header>
 
-    <input type="text" placeholder="Search for a movie...">
 
-    <button>Find Movies</button>
+    <!-- MOVIE SEARCH SECTION -->
+
+    <main>
+
+        <section class="search-section">
+
+            <h2>Discover Movies You'll Love</h2>
+
+            <p>Enter a movie you already enjoy.</p>
+
+            <input
+                type="text"
+                id="movieInput"
+                placeholder="Try Interstellar, Titanic..."
+            >
+
+            <button onclick="getRecommendations()">
+                Find Movies
+            </button>
+
+            <p id="message"></p>
+
+        </section>
+
+
+        <!-- RECOMMENDATION RESULTS -->
+
+        <section class="results-section">
+
+            <h2>Recommended For You</h2>
+
+            <div id="results" class="movie-grid"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+
+    <footer>
+        <p>© 2026 CineFile | Powered by AI</p>
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+
+    <script src="script.js"></script>
 
 </body>
+
 </html>
