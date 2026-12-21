@@ -103,3 +103,72 @@ button:hover {
         width: 90%;
     }
 }
+
+/* ===== SEARCH AND RESULTS ===== */
+
+.search-section {
+    padding: 60px 20px;
+}
+
+.results-section {
+    padding: 30px 8%;
+}
+
+.results-section h2 {
+    margin-bottom: 30px;
+}
+
+/* ===== MOVIE GRID ===== */
+
+.movie-grid {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(220px, 1fr));
+
+    gap: 22px;
+    max-width: 1100px;
+    margin: auto;
+}
+
+/* ===== MOVIE CARDS ===== */
+
+.movie-card {
+    background: #191725;
+    border: 1px solid #38334d;
+    border-radius: 14px;
+    padding: 25px;
+    text-align: left;
+    transition: 0.3s;
+}
+
+.movie-card:hover {
+    transform: translateY(-6px);
+    border-color: #a78bfa;
+    box-shadow: 0 5px 20px #8b5cf633;
+}
+
+.movie-card h3 {
+    color: #c4b5fd;
+    font-size: 21px;
+    margin-bottom: 15px;
+}
+
+.movie-card p {
+    color: #aaa8bb;
+    line-height: 1.6;
+    font-size: 14px;
+}
+
+#message {
+    margin-top: 25px;
+    color: #c4b5fd;
+    font-size: 15px;
+}
+
+/* ===== FOOTER ===== */
+
+footer {
+    padding: 30px;
+    margin-top: 50px;
+    border-top: 1px solid #292638;
+}
