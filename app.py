@@ -64,23 +64,66 @@ def search_movies():
 @app.route("/api/movie/<int:movie_id>")
 def movie_details(movie_id):
     try:
-        data = tmdb_request(f"/movie/{movie_id}")
-        return jsonify(data)
+        # Main movie information
+        movie = tmdb_request(f"/movie/{movie_id}")
+
+        # Movie cast and crew
+        try:
+            credits = tmdb_request(
+                f"/movie/{movie_id}/credits"
+            )
+        except requests.RequestException:
+            credits = {"cast": [], "crew": []}
+
+        # Streaming availability
+        try:
+            provider_data = tmdb_request(
+                f"/movie/{movie_id}/watch/providers"
+            )
+            india_providers = provider_data.get(
+                "results", {}
+            ).get("IN", {})
+        except requests.RequestException:
+            india_providers = {}
+
+        # Add cast information to movie response
+        movie["credits"] = {
+            "cast": credits.get("cast", [])[:15],
+            "crew": credits.get("crew", [])
+        }
+
+        # Add India streaming availability
+        movie["watch_providers"] = india_providers
+        movie["watch_region"] = "IN"
+
+        return jsonify(movie)
+
     except requests.RequestException:
-        return jsonify({"error": "Unable to fetch movie details."}), 502
+        return jsonify({
+            "error": "Unable to fetch movie details."
+        }), 502
+
     except Exception:
-        return jsonify({"error": "Movie service is not configured."}), 503
+        return jsonify({
+            "error": "Movie service is not configured."
+        }), 503
 
 
 @app.route("/api/recommend/<int:movie_id>")
 def recommendations(movie_id):
     try:
-        data = tmdb_request(f"/movie/{movie_id}/recommendations")
+        data = tmdb_request(
+            f"/movie/{movie_id}/recommendations"
+        )
         return jsonify(data.get("results", []))
     except requests.RequestException:
-        return jsonify({"error": "Unable to fetch recommendations."}), 502
+        return jsonify({
+            "error": "Unable to fetch recommendations."
+        }), 502
     except Exception:
-        return jsonify({"error": "Movie service is not configured."}), 503
+        return jsonify({
+            "error": "Movie service is not configured."
+        }), 503
 
 
 @app.route("/api/genres")
@@ -89,9 +132,13 @@ def get_genres():
         data = tmdb_request("/genre/movie/list")
         return jsonify(data.get("genres", []))
     except requests.RequestException:
-        return jsonify({"error": "Unable to load movie genres."}), 502
+        return jsonify({
+            "error": "Unable to load movie genres."
+        }), 502
     except Exception:
-        return jsonify({"error": "Movie service is not configured."}), 503
+        return jsonify({
+            "error": "Movie service is not configured."
+        }), 503
 
 
 @app.route("/api/discover")
@@ -99,7 +146,9 @@ def discover_movies():
     genre_id = request.args.get("genre_id", "").strip()
 
     if not genre_id.isdigit():
-        return jsonify({"error": "Please select a valid genre."}), 400
+        return jsonify({
+            "error": "Please select a valid genre."
+        }), 400
 
     try:
         data = tmdb_request(
@@ -112,9 +161,13 @@ def discover_movies():
         )
         return jsonify(data.get("results", []))
     except requests.RequestException:
-        return jsonify({"error": "Unable to discover movies."}), 502
+        return jsonify({
+            "error": "Unable to discover movies."
+        }), 502
     except Exception:
-        return jsonify({"error": "Movie service is not configured."}), 503
+        return jsonify({
+            "error": "Movie service is not configured."
+        }), 503
 
 
 if __name__ == "__main__":
