@@ -1,5 +1,5 @@
 /* ==========================================
-   CINEFILE - CINEMATIC DESIGN
+   CINEFILE - ORIGINAL CINEMATIC DESIGN
 ========================================== */
 
 * {
@@ -14,192 +14,381 @@ html {
 
 body {
     background: #09090f;
-    color: #f5f5f7;
-    font-family: "DM Sans", sans-serif;
-    line-height: 1.6;
+    color: #f5f3ff;
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
 }
 
-button,
-input {
-    font: inherit;
+a {
+    text-decoration: none;
+    color: inherit;
 }
 
-button {
-    cursor: pointer;
+/* ==========================================
+   STYLISH CINEFILE LOGO
+========================================== */
+
+.logo {
+    display: inline-flex;
+    flex-direction: column;
+    position: relative;
+    font-family: 'Outfit', sans-serif;
+    font-size: 29px;
+    font-weight: 900;
+    letter-spacing: 3px;
+    line-height: 1;
+    color: #ffffff;
+    text-shadow: 0 0 18px rgba(167, 139, 250, 0.18);
+    transition: 0.3s ease;
 }
 
-/* NAVIGATION */
+.logo span {
+    background: linear-gradient(
+        110deg,
+        #c4b5fd,
+        #a78bfa,
+        #7c3aed
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo::after {
+    content: "";
+    width: 38%;
+    height: 3px;
+    margin-top: 7px;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #a78bfa, transparent);
+    transition: width 0.3s ease;
+}
+
+.logo:hover {
+    transform: translateY(-2px);
+    text-shadow: 0 0 22px rgba(167, 139, 250, 0.5);
+}
+
+.logo:hover::after {
+    width: 100%;
+}
+
+/* ==========================================
+   NAVIGATION
+========================================== */
 
 .navbar {
-    width: 100%;
-    min-height: 75px;
-    padding: 18px 8%;
+    height: 78px;
+    padding: 0 8%;
     display: flex;
-    align-items: center;
     justify-content: space-between;
-    background: rgba(9, 9, 15, 0.95);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    align-items: center;
+    background: rgba(9, 9, 15, 0.94);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
     position: sticky;
     top: 0;
     z-index: 100;
     backdrop-filter: blur(15px);
 }
 
-.logo {
-    font-family: "Outfit", sans-serif;
-    font-size: 27px;
-    font-weight: 800;
-    letter-spacing: 2px;
-    color: #ffffff;
-}
-
-.logo span {
-    color: #9b5cff;
-}
-
 .nav-links {
     display: flex;
-    gap: 30px;
-    list-style: none;
+    gap: 32px;
 }
 
 .nav-links a {
-    color: #c4c4d0;
-    text-decoration: none;
+    color: #aaa6b8;
     font-size: 14px;
     transition: 0.3s;
 }
 
-.nav-links a:hover {
-    color: #a875ff;
+.nav-links a:hover,
+.nav-links .active {
+    color: #c4b5fd;
 }
 
-/* HERO */
-
-.hero {
-    min-height: 390px;
-    padding: 100px 8%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    background:
-        linear-gradient(90deg, #09090f 15%, rgba(9, 9, 15, 0.75)),
-        radial-gradient(circle at 75% 40%, #43206d 0%, #09090f 60%);
-}
-
-.hero h1 {
-    max-width: 700px;
-    font-family: "Outfit", sans-serif;
-    font-size: clamp(38px, 6vw, 65px);
-    line-height: 1.1;
-    margin-bottom: 20px;
-}
-
-.hero p {
-    color: #b5b2c3;
-    font-size: 17px;
-    max-width: 550px;
-}
-
-/* SECTIONS */
-
-.search-section,
-.results-section,
-.trending-section,
-.watchlist-section {
-    padding: 55px 8%;
-}
-
-.search-section h2,
-.results-section h2,
-.trending-section h2,
-.watchlist-section h2 {
-    font-family: "Outfit", sans-serif;
-    font-size: 28px;
-    margin-bottom: 20px;
-}
-
-.results-section,
-.trending-section,
-.watchlist-section {
-    scroll-margin-top: 90px;
-}
-
-/* SEARCH */
-
-.search-box {
-    display: flex;
-    gap: 12px;
-    max-width: 650px;
-}
-
-#movieInput {
-    flex: 1;
-    min-width: 0;
-    padding: 15px 18px;
-    color: white;
-    background: #171720;
-    border: 1px solid #343443;
-    border-radius: 10px;
-    outline: none;
-    transition: 0.3s;
-}
-
-#movieInput:focus {
-    border-color: #9b5cff;
-    box-shadow: 0 0 15px rgba(155, 92, 255, 0.2);
-}
-
-.search-box button {
-    padding: 14px 24px;
-    color: white;
-    background: linear-gradient(135deg, #8d48ed, #5724a8);
-    border: none;
-    border-radius: 10px;
+.nav-button {
+    background: #7c3aed;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-size: 13px;
     font-weight: 700;
     transition: 0.3s;
 }
 
+.nav-button:hover,
+.primary-button:hover,
 .search-box button:hover {
+    background: #6d28d9;
     transform: translateY(-2px);
-    box-shadow: 0 5px 20px rgba(141, 72, 237, 0.35);
 }
 
-#message {
-    color: #b7a0e8;
-    margin-top: 18px;
-    min-height: 25px;
+/* ==========================================
+   HERO SECTION
+========================================== */
+
+.hero {
+    min-height: 590px;
+    padding: 100px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(
+            ellipse at 80% 50%,
+            rgba(109,40,217,0.22),
+            transparent 45%
+        ),
+        linear-gradient(110deg, #09090f 45%, #151025 100%);
 }
 
-/* MOVIE GRID */
+.hero-content {
+    max-width: 620px;
+    position: relative;
+    z-index: 2;
+}
+
+.eyebrow {
+    color: #a78bfa;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+}
+
+.hero h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(48px, 6vw, 76px);
+    line-height: 1.08;
+    font-weight: 800;
+    letter-spacing: -2px;
+}
+
+.hero h1 span,
+.section-heading h2 span,
+.section-title-row h2 span,
+.watchlist-section h2 span {
+    color: #a78bfa;
+}
+
+.hero-description {
+    color: #aaa6b8;
+    font-size: 16px;
+    line-height: 1.8;
+    max-width: 480px;
+    margin: 25px 0 30px;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.primary-button,
+.secondary-button {
+    padding: 15px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.primary-button {
+    background: #7c3aed;
+}
+
+.secondary-button {
+    border: 1px solid #51466d;
+    color: #ddd6fe;
+}
+
+.secondary-button:hover {
+    background: rgba(167,139,250,0.1);
+}
+
+.hero-note {
+    color: #8f899e;
+    font-size: 12px;
+    margin-top: 35px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a78bfa;
+    box-shadow: 0 0 12px #a78bfa;
+}
+
+/* HERO DECORATION */
+
+.hero-decoration {
+    width: 380px;
+    height: 380px;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.glow-circle {
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background: radial-gradient(
+        circle,
+        rgba(139,92,246,0.28),
+        transparent 70%
+    );
+    filter: blur(12px);
+}
+
+.hero-symbol {
+    position: absolute;
+    font-family: 'Outfit', sans-serif;
+    font-size: 270px;
+    font-weight: 800;
+    color: rgba(167,139,250,0.12);
+    text-shadow: 0 0 80px rgba(139,92,246,0.4);
+}
+
+.floating-label {
+    position: absolute;
+    bottom: 15px;
+    right: 0;
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #a78bfa;
+}
+
+/* ==========================================
+   SEARCH AND TRENDING SECTIONS
+========================================== */
+
+.search-section,
+.trending-section {
+    padding: 90px 8%;
+}
+
+.section-heading {
+    text-align: center;
+    margin-bottom: 38px;
+}
+
+.section-heading h2,
+.section-title-row h2,
+.watchlist-section h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(30px, 4vw, 43px);
+    margin-bottom: 12px;
+}
+
+.section-heading > p:last-child,
+.watchlist-section > p:last-child {
+    color: #938da2;
+    font-size: 14px;
+}
+
+/* ==========================================
+   SEARCH BOX
+========================================== */
+
+.search-box {
+    max-width: 720px;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: #15141e;
+    border: 1px solid #393047;
+    border-radius: 12px;
+    transition: 0.3s;
+}
+
+.search-box:focus-within {
+    border-color: #8b5cf6;
+    box-shadow: 0 0 25px rgba(139,92,246,0.12);
+}
+
+.search-icon {
+    font-size: 26px;
+    color: #a78bfa;
+    padding-left: 10px;
+}
+
+.search-box input {
+    flex: 1;
+    min-width: 0;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+}
+
+.search-box input::placeholder {
+    color: #777183;
+}
+
+.search-box button {
+    background: #7c3aed;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 22px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: 0.3s;
+}
+
+.message {
+    text-align: center;
+    color: #c4b5fd;
+    margin: 24px 0;
+    min-height: 20px;
+}
+
+/* ==========================================
+   MOVIE GRID AND CARDS
+========================================== */
 
 .movie-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-    gap: 25px;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 24px;
+    margin-top: 25px;
 }
 
 .movie-card {
-    overflow: hidden;
     background: #15151f;
-    border: 1px solid rgba(255, 255, 255, 0.07);
-    border-radius: 13px;
-    transition: transform 0.3s, box-shadow 0.3s;
+    border: 1px solid #292936;
+    border-radius: 14px;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease;
     cursor: pointer;
 }
 
 .movie-card:hover {
     transform: translateY(-7px);
-    box-shadow: 0 10px 30px rgba(117, 54, 205, 0.2);
-    border-color: rgba(155, 92, 255, 0.4);
+    border-color: #8b5cf6;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.3);
 }
 
 .movie-poster {
     width: 100%;
-    aspect-ratio: 2 / 3;
+    height: 270px;
     object-fit: cover;
     display: block;
-    background: #242432;
+    background: #222230;
+    color: white;
 }
 
 .movie-info {
@@ -207,33 +396,131 @@ button {
 }
 
 .movie-info h3 {
-    font-family: "Outfit", sans-serif;
+    color: white;
+    font-family: 'Outfit', sans-serif;
     font-size: 17px;
-    margin-bottom: 8px;
+    margin-bottom: 10px;
 }
 
 .movie-info p {
-    color: #aaa8b8;
+    color: #aaaab8;
     font-size: 13px;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 }
 
 .similar-button {
     width: 100%;
     margin-top: 12px;
     padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #7c3aed;
     color: white;
-    background: #282039;
-    border: 1px solid #7545b5;
-    border-radius: 7px;
-    transition: 0.3s;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease;
 }
 
 .similar-button:hover {
-    background: #7545b5;
+    background: #9b5cf6;
 }
 
-/* MOVIE DETAILS MODAL */
+/* ==========================================
+   SECTION HEADINGS
+========================================== */
+
+.section-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.coming-soon {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #a78bfa;
+    border: 1px solid #51466d;
+    border-radius: 20px;
+    padding: 10px 15px;
+}
+
+/* EMPTY STATE */
+
+.empty-state {
+    text-align: center;
+    grid-column: 1 / -1;
+    padding: 55px 20px;
+    border: 1px dashed #393047;
+    border-radius: 12px;
+}
+
+.empty-icon {
+    color: #a78bfa;
+    font-size: 35px;
+    margin-bottom: 15px;
+}
+
+.empty-state h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 21px;
+    margin-bottom: 10px;
+}
+
+.empty-state p {
+    color: #938da2;
+    font-size: 13px;
+}
+
+/* ==========================================
+   WATCHLIST
+========================================== */
+
+.watchlist-section {
+    margin: 30px 8% 90px;
+    text-align: center;
+    padding: 65px 20px;
+    border: 1px solid #332747;
+    border-radius: 18px;
+    background: radial-gradient(
+        ellipse at center,
+        #201638,
+        #11101a
+    );
+}
+
+/* ==========================================
+   FOOTER
+========================================== */
+
+.footer {
+    border-top: 1px solid rgba(255,255,255,0.07);
+    padding: 35px 8%;
+    text-align: center;
+}
+
+.footer p {
+    color: #8f899e;
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+.footer .logo {
+    font-size: 23px;
+}
+
+.copyright {
+    margin-top: 22px !important;
+}
+
+/* ==========================================
+   MOVIE DETAILS MODAL
+========================================== */
+
+.movie-details {
+    position: relative;
+}
 
 .cine-modal-overlay {
     position: fixed;
@@ -302,7 +589,7 @@ button {
 
 .cine-modal-info h2 {
     margin: 12px 0;
-    font-family: "Outfit", sans-serif;
+    font-family: 'Outfit', sans-serif;
     font-size: clamp(28px, 4vw, 40px);
     line-height: 1.15;
 }
@@ -381,7 +668,9 @@ button {
     box-shadow: 0 8px 25px rgba(139, 72, 237, 0.45);
 }
 
-/* HUSS HUSS HUSSS LOADING ANIMATION */
+/* ==========================================
+   HUSS HUSS HUSSS LOADING ANIMATION
+========================================== */
 
 .cine-modal-loading {
     display: flex;
@@ -407,6 +696,8 @@ button {
     animation: cineSpin 0.7s linear infinite;
 }
 
+/* Three words blink one after another */
+
 .huss-animation {
     display: flex;
     align-items: center;
@@ -417,12 +708,13 @@ button {
 .huss-animation span {
     display: inline-block;
     color: #65527e;
-    font-family: "Outfit", sans-serif;
-    font-size: 23px;
+    font-family: 'Outfit', sans-serif;
+    font-size: 25px;
     font-weight: 900;
     letter-spacing: 2px;
+    opacity: 0.25;
+    transform: scale(0.85);
     animation: hussBlink 0.9s ease-in-out infinite;
-    text-shadow: none;
 }
 
 .huss-animation span:nth-child(1) {
@@ -449,7 +741,9 @@ button {
     text-align: center;
 }
 
-/* ANIMATIONS */
+/* ==========================================
+   ANIMATIONS
+========================================== */
 
 @keyframes cineSpin {
     to {
@@ -460,15 +754,15 @@ button {
 @keyframes hussBlink {
     0%, 100% {
         color: #65527e;
-        opacity: 0.35;
-        transform: scale(0.88);
+        opacity: 0.25;
+        transform: scale(0.85);
         text-shadow: none;
     }
 
     50% {
-        color: #d9baff;
+        color: #e5d0ff;
         opacity: 1;
-        transform: scale(1.18);
+        transform: scale(1.2);
         text-shadow:
             0 0 8px #a45cff,
             0 0 20px #8d48ed,
@@ -498,57 +792,109 @@ button {
     }
 }
 
-/* FOOTER */
+/* ==========================================
+   RESPONSIVE DESIGN
+========================================== */
 
-footer {
-    padding: 30px 8%;
-    color: #858392;
-    text-align: center;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
-    font-size: 13px;
-}
-
-/* RESPONSIVE DESIGN */
-
-@media (max-width: 700px) {
+@media (max-width: 800px) {
     .navbar {
-        padding: 15px 5%;
-        flex-wrap: wrap;
-        gap: 12px;
+        padding: 0 5%;
     }
 
     .nav-links {
-        gap: 15px;
-        flex-wrap: wrap;
+        gap: 14px;
     }
 
     .nav-links a {
         font-size: 12px;
     }
 
+    .nav-button {
+        display: none;
+    }
+
     .hero {
-        min-height: 320px;
-        padding: 70px 6%;
+        padding: 80px 6%;
+    }
+
+    .hero-decoration {
+        width: 220px;
+    }
+
+    .hero-symbol {
+        font-size: 190px;
     }
 
     .search-section,
-    .results-section,
-    .trending-section,
-    .watchlist-section {
-        padding: 40px 6%;
+    .trending-section {
+        padding: 65px 6%;
+    }
+}
+
+@media (max-width: 560px) {
+    .navbar {
+        height: auto;
+        min-height: 72px;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 15px 5%;
+    }
+
+    .logo {
+        font-size: 23px;
+    }
+
+    .nav-links {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .nav-links a {
+        font-size: 11px;
+    }
+
+    .hero {
+        min-height: 510px;
+        padding: 75px 6%;
+    }
+
+    .hero-decoration {
+        position: absolute;
+        right: -75px;
+        bottom: 0;
+        opacity: 0.5;
+    }
+
+    .hero-description {
+        font-size: 14px;
+    }
+
+    .search-box {
+        flex-wrap: wrap;
+    }
+
+    .search-box input {
+        flex: 1 1 70%;
+        padding: 10px 0;
+    }
+
+    .search-box button {
+        width: 100%;
     }
 
     .movie-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 15px;
+        gap: 12px;
     }
 
-    .movie-info {
-        padding: 11px;
+    .movie-poster {
+        height: 220px;
     }
 
-    .movie-info h3 {
-        font-size: 15px;
+    .watchlist-section {
+        margin-left: 5%;
+        margin-right: 5%;
     }
 
     .cine-modal-overlay {
@@ -576,7 +922,7 @@ footer {
     }
 
     .cine-modal-loading {
-        padding: 40px 25px;
+        padding: 40px 22px;
     }
 
     .huss-animation {
@@ -586,24 +932,5 @@ footer {
     .huss-animation span {
         font-size: 19px;
         letter-spacing: 1px;
-    }
-
-    .search-box {
-        flex-direction: column;
-    }
-
-    .search-box button {
-        width: 100%;
-    }
-}
-
-@media (max-width: 380px) {
-    .movie-grid {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px;
-    }
-
-    .nav-links {
-        gap: 10px;
     }
 }
