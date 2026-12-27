@@ -6,7 +6,6 @@ from flask import Flask, request, jsonify, send_from_directory
 app = Flask(__name__, static_folder="static")
 
 TMDB_TOKEN = os.environ.get("TMDB_TOKEN")
-
 TMDB_BASE_URL = "https://api.themoviedb.org/3"
 
 
@@ -85,6 +84,42 @@ def recommendations(movie_id):
         return jsonify(data.get("results", []))
     except requests.RequestException:
         return jsonify({"error": "Unable to fetch recommendations."}), 502
+    except Exception:
+        return jsonify({"error": "Movie service is not configured."}), 503
+
+
+# GENRE DISCOVERY
+
+@app.route("/api/genres")
+def get_genres():
+    try:
+        data = tmdb_request("/genre/movie/list")
+        return jsonify(data.get("genres", []))
+    except requests.RequestException:
+        return jsonify({"error": "Unable to load movie genres."}), 502
+    except Exception:
+        return jsonify({"error": "Movie service is not configured."}), 503
+
+
+@app.route("/api/discover")
+def discover_movies():
+    genre_id = request.args.get("genre_id", "").strip()
+
+    if not genre_id.isdigit():
+        return jsonify({"error": "Please select a valid genre."}), 400
+
+    try:
+        data = tmdb_request(
+            "/discover/movie",
+            {
+                "with_genres": genre_id,
+                "sort_by": "popularity.desc",
+                "page": 1
+            }
+        )
+        return jsonify(data.get("results", []))
+    except requests.RequestException:
+        return jsonify({"error": "Unable to discover movies."}), 502
     except Exception:
         return jsonify({"error": "Movie service is not configured."}), 503
 
