@@ -16,6 +16,7 @@ const genreButtons = document.getElementById("genreButtons");
 const genreMovies = document.getElementById("genreMovies");
 
 let activeRequest = 0;
+let selectedGenreId = null;
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -91,13 +92,17 @@ function renderWatchlist() {
     watchlistMovies.innerHTML = "";
 
     if (list.length === 0) {
-        watchlistMessage.textContent =
-            "Your watchlist is empty. Find a movie and save it here.";
+        if (watchlistMessage) {
+            watchlistMessage.textContent =
+                "Your watchlist is empty. Find a movie and save it here.";
+        }
         return;
     }
 
-    watchlistMessage.textContent =
-        `You have ${list.length} movie${list.length === 1 ? "" : "s"} saved.`;
+    if (watchlistMessage) {
+        watchlistMessage.textContent =
+            `You have ${list.length} movie${list.length === 1 ? "" : "s"} saved.`;
+    }
 
     list.forEach(movie => {
         watchlistMovies.appendChild(createMovieCard(movie, "watchlist"));
@@ -107,6 +112,8 @@ function renderWatchlist() {
 // LOADING ANIMATION
 
 function showMovieLoading() {
+    if (!movieDetails) return;
+
     movieDetails.innerHTML = `
         <div class="cine-modal-loading">
             <div class="huss-animation">
@@ -119,6 +126,8 @@ function showMovieLoading() {
 }
 
 function hideMovieLoading() {
+    if (!movieDetails) return;
+
     const loader = movieDetails.querySelector(".cine-modal-loading");
 
     if (loader) loader.remove();
@@ -166,6 +175,7 @@ function createMovieCard(movie, type = "normal") {
 
     const title = escapeHTML(movie.title || "Untitled");
     const rating = Number(movie.vote_average || 0).toFixed(1);
+
     const releaseDate = escapeHTML(
         movie.release_date || "Release date unavailable"
     );
@@ -235,7 +245,7 @@ function displayMovies(movies, container) {
             <div class="empty-state">
                 <div class="empty-icon">✦</div>
                 <h3>No movies found.</h3>
-                <p>Try searching for another movie.</p>
+                <p>Try exploring another category.</p>
             </div>
         `;
         return;
@@ -249,6 +259,8 @@ function displayMovies(movies, container) {
 // SEARCH
 
 async function getRecommendations() {
+    if (!movieInput || !message || !results) return;
+
     const query = movieInput.value.trim();
 
     if (!query) {
@@ -294,8 +306,8 @@ async function getRecommendations() {
 async function findSimilar(movieId, movieTitle) {
     const request = startLoading();
 
-    message.textContent = "";
-    results.innerHTML = "";
+    if (message) message.textContent = "";
+    if (results) results.innerHTML = "";
 
     try {
         const response = await fetch(`/api/recommend/${movieId}`);
@@ -311,14 +323,16 @@ async function findSimilar(movieId, movieTitle) {
 
         if (!completed) return;
 
-        message.textContent = `Movies similar to "${movieTitle}"`;
+        if (message) {
+            message.textContent = `Movies similar to "${movieTitle}"`;
+        }
 
         displayMovies(movies, results);
 
     } catch (error) {
         const completed = await finishLoading(request);
 
-        if (completed) {
+        if (completed && message) {
             message.textContent = error.message;
         }
     }
@@ -431,7 +445,7 @@ async function showMovieDetails(movieId) {
     } catch (error) {
         const completed = await finishLoading(request);
 
-        if (completed) {
+        if (completed && message) {
             message.textContent = error.message;
         }
     }
@@ -440,6 +454,8 @@ async function showMovieDetails(movieId) {
 // TRENDING MOVIES
 
 async function loadTrendingMovies() {
+    if (!trendingMovies) return;
+
     try {
         const response = await fetch("/api/trending");
         const movies = await response.json();
@@ -451,8 +467,6 @@ async function loadTrendingMovies() {
         displayMovies(movies, trendingMovies);
 
     } catch (error) {
-        if (!trendingMovies) return;
-
         trendingMovies.innerHTML = `
             <div class="empty-state">
                 <div class="empty-icon">✦</div>
@@ -466,9 +480,9 @@ async function loadTrendingMovies() {
 // GENRE DISCOVERY
 
 async function loadGenres() {
-    if (!genreButtons || !genreMovies || !genreMessage) return;
+    if (!genreButtons || !genreMessage) return;
 
-    genreMessage.textContent = "Loading genres...";
+    genreMessage.textContent = "Loading movie genres...";
     genreButtons.innerHTML = "";
 
     try {
@@ -481,6 +495,13 @@ async function loadGenres() {
 
         genreButtons.innerHTML = "";
 
+        if (!genres || genres.length === 0) {
+            genreMessage.textContent = "No genres are available right now.";
+            return;
+        }
+
+        genreMessage.textContent = "Choose a genre to explore movies.";
+
         genres.forEach(genre => {
             const button = document.createElement("button");
 
@@ -489,26 +510,28 @@ async function loadGenres() {
             button.dataset.genreId = genre.id;
 
             button.addEventListener("click", () => {
-                discoverByGenre(genre.id, genre.name, button);
+                selectGenre(genre.id, genre.name);
             });
 
             genreButtons.appendChild(button);
         });
 
-        genreMessage.textContent = "Choose a genre to discover movies.";
     } catch (error) {
         genreMessage.textContent = error.message;
     }
 }
 
-async function discoverByGenre(genreId, genreName, selectedButton) {
-    if (!genreMovies || !genreMessage) return;
+async function selectGenre(genreId, genreName) {
+    if (!genreMovies || !genreMessage || !genreButtons) return;
+
+    selectedGenreId = genreId;
 
     document.querySelectorAll(".genre-button").forEach(button => {
-        button.classList.remove("active");
+        button.classList.toggle(
+            "active",
+            Number(button.dataset.genreId) === Number(genreId)
+        );
     });
-
-    selectedButton.classList.add("active");
 
     genreMessage.textContent = `Finding the best ${genreName} movies...`;
     genreMovies.innerHTML = "";
@@ -521,28 +544,34 @@ async function discoverByGenre(genreId, genreName, selectedButton) {
         const movies = await response.json();
 
         if (!response.ok) {
-            throw new Error(movies.error || "Could not discover movies.");
+            throw new Error(movies.error || "Could not load these movies.");
         }
+
+        if (selectedGenreId !== genreId) return;
 
         genreMessage.textContent = `${genreName} movies selected for you.`;
 
         displayMovies(movies, genreMovies);
 
     } catch (error) {
+        if (selectedGenreId !== genreId) return;
+
         genreMessage.textContent = error.message;
     }
 }
 
 // KEYBOARD SUPPORT
 
-movieInput.addEventListener("keydown", event => {
-    if (event.key === "Enter") {
-        getRecommendations();
-    }
-});
+if (movieInput) {
+    movieInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            getRecommendations();
+        }
+    });
+}
 
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
+    if (event.key === "Escape" && movieDetails) {
         activeRequest++;
         movieDetails.innerHTML = "";
     }
