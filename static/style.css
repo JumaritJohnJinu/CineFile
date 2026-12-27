@@ -773,7 +773,63 @@ button {
         font-size: 25px;
     }
 }
+
+/* HUSS ANIMATION - EXACTLY ONE SEQUENCE */
+
+.cine-modal-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 600;
+    background: rgba(7, 6, 12, 0.94);
+    backdrop-filter: blur(10px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.huss-animation {
+    display: flex;
+    gap: 14px;
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(24px, 5vw, 38px);
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
 .huss-animation span {
-    animation-iteration-count: 1 !important;
-    animation-fill-mode: forwards !important;
+    color: #51466d;
+    opacity: 0.35;
+    animation: hussBlinkOnce 0.35s ease-in-out 1 forwards;
+}
+
+.huss-animation span:nth-child(1) {
+    animation-delay: 0s;
+}
+
+.huss-animation span:nth-child(2) {
+    animation-delay: 0.45s;
+}
+
+.huss-animation span:nth-child(3) {
+    animation-delay: 0.9s;
+}
+
+@keyframes hussBlinkOnce {
+    0% {
+        color: #51466d;
+        opacity: 0.35;
+        text-shadow: none;
+    }
+
+    50% {
+        color: white;
+        opacity: 1;
+        text-shadow: 0 0 15px #a78bfa, 0 0 30px #7c3aed;
+    }
+
+    100% {
+        color: #a78bfa;
+        opacity: 1;
+        text-shadow: 0 0 12px #7c3aed;
+    }
 }
