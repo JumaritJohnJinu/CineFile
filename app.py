@@ -53,10 +53,7 @@ def search_movies():
         return jsonify({"error": "Enter a movie name."}), 400
 
     try:
-        data = tmdb_request(
-            "/search/movie",
-            {"query": query}
-        )
+        data = tmdb_request("/search/movie", {"query": query})
         return jsonify(data.get("results", []))
     except requests.RequestException:
         return jsonify({"error": "Unable to search movies."}), 502
@@ -78,17 +75,13 @@ def movie_details(movie_id):
 @app.route("/api/recommend/<int:movie_id>")
 def recommendations(movie_id):
     try:
-        data = tmdb_request(
-            f"/movie/{movie_id}/recommendations"
-        )
+        data = tmdb_request(f"/movie/{movie_id}/recommendations")
         return jsonify(data.get("results", []))
     except requests.RequestException:
         return jsonify({"error": "Unable to fetch recommendations."}), 502
     except Exception:
         return jsonify({"error": "Movie service is not configured."}), 503
 
-
-# GENRE DISCOVERY
 
 @app.route("/api/genres")
 def get_genres():
