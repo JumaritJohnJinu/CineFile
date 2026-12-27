@@ -1,60 +1,33 @@
 
+import os
+import requests
 from flask import Flask, request, jsonify, send_from_directory
 
-app = Flask(__name__)
+app = Flask(__name__, static_folder="static")
 
-movies = [
-    {
-        "title": "Interstellar",
-        "genre": ["Sci-Fi", "Adventure", "Drama"],
-        "description": "A journey through space and time to save humanity."
-    },
-    {
-        "title": "The Martian",
-        "genre": ["Sci-Fi", "Adventure", "Drama"],
-        "description": "An astronaut struggles to survive alone on Mars."
-    },
-    {
-        "title": "Gravity",
-        "genre": ["Sci-Fi", "Thriller"],
-        "description": "Two astronauts fight to survive in space."
-    },
-    {
-        "title": "Inception",
-        "genre": ["Sci-Fi", "Action"],
-        "description": "A thief enters people's dreams to steal secrets."
-    },
-    {
-        "title": "Titanic",
-        "genre": ["Romance", "Drama"],
-        "description": "A love story aboard a famous ship."
-    },
-    {
-        "title": "The Notebook",
-        "genre": ["Romance", "Drama"],
-        "description": "An emotional story about everlasting love."
-    },
-    {
-        "title": "Avengers",
-        "genre": ["Action", "Adventure"],
-        "description": "Superheroes unite to protect the world."
-    },
-    {
-        "title": "Iron Man",
-        "genre": ["Action", "Sci-Fi"],
-        "description": "A genius invents a powerful high-tech suit."
-    },
-    {
-        "title": "Joker",
-        "genre": ["Crime", "Drama"],
-        "description": "A psychological story about a troubled man."
-    },
-    {
-        "title": "Batman",
-        "genre": ["Action", "Crime"],
-        "description": "A hero fights crime in Gotham City."
+TMDB_TOKEN = os.environ.get("TMDB_TOKEN")
+
+TMDB_BASE_URL = "https://api.themoviedb.org/3"
+
+
+def tmdb_request(endpoint, params=None):
+    if not TMDB_TOKEN:
+        raise Exception("TMDB API token is not configured.")
+
+    headers = {
+        "Authorization": f"Bearer {TMDB_TOKEN}",
+        "accept": "application/json"
     }
-]
+
+    response = requests.get(
+        f"{TMDB_BASE_URL}{endpoint}",
+        headers=headers,
+        params=params,
+        timeout=15
+    )
+
+    response.raise_for_status()
+    return response.json()
 
 
 @app.route("/")
@@ -62,48 +35,59 @@ def home():
     return send_from_directory("static", "index.html")
 
 
-@app.route("/api/recommend")
-def recommend():
-    movie_name = request.args.get("movie", "").strip()
+@app.route("/api/trending")
+def trending():
+    try:
+        data = tmdb_request("/trending/movie/week")
+        return jsonify(data.get("results", []))
+    except requests.RequestException:
+        return jsonify({"error": "Unable to fetch trending movies."}), 502
+    except Exception:
+        return jsonify({"error": "Movie service is not configured."}), 503
 
-    if not movie_name:
-        return jsonify({"error": "Please enter a movie name."}), 400
 
-    selected_movie = next(
-        (movie for movie in movies
-         if movie["title"].lower() == movie_name.lower()),
-        None
-    )
+@app.route("/api/search")
+def search_movies():
+    query = request.args.get("query", "").strip()
 
-    if selected_movie is None:
-        return jsonify({"error": "Movie not found. Try another movie."}), 404
+    if not query:
+        return jsonify({"error": "Enter a movie name."}), 400
 
-    recommendations = []
+    try:
+        data = tmdb_request(
+            "/search/movie",
+            {"query": query}
+        )
+        return jsonify(data.get("results", []))
+    except requests.RequestException:
+        return jsonify({"error": "Unable to search movies."}), 502
+    except Exception:
+        return jsonify({"error": "Movie service is not configured."}), 503
 
-    for movie in movies:
-        if movie["title"] == selected_movie["title"]:
-            continue
 
-        common = set(selected_movie["genre"]) & set(movie["genre"])
-        all_genres = set(selected_movie["genre"]) | set(movie["genre"])
+@app.route("/api/movie/<int:movie_id>")
+def movie_details(movie_id):
+    try:
+        data = tmdb_request(f"/movie/{movie_id}")
+        return jsonify(data)
+    except requests.RequestException:
+        return jsonify({"error": "Unable to fetch movie details."}), 502
+    except Exception:
+        return jsonify({"error": "Movie service is not configured."}), 503
 
-        if common:
-            score = len(common) / len(all_genres) * 100
 
-            recommendations.append({
-                "title": movie["title"],
-                "genre": ", ".join(movie["genre"]),
-                "description": movie["description"],
-                "similarity": round(score, 2)
-            })
-
-    recommendations.sort(
-        key=lambda movie: movie["similarity"],
-        reverse=True
-    )
-
-    return jsonify(recommendations[:5])
+@app.route("/api/recommend/<int:movie_id>")
+def recommendations(movie_id):
+    try:
+        data = tmdb_request(
+            f"/movie/{movie_id}/recommendations"
+        )
+        return jsonify(data.get("results", []))
+    except requests.RequestException:
+        return jsonify({"error": "Unable to fetch recommendations."}), 502
+    except Exception:
+        return jsonify({"error": "Movie service is not configured."}), 503
 
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run()
