@@ -839,3 +839,80 @@ button {
         font-size: 45px;
     }
 }
+
+/* =========================================
+   GENRE DISCOVERY - CINEMATIC BUTTONS
+   ========================================= */
+
+.genre-section {
+    padding: 90px 9%;
+    background:
+        radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.12), transparent 45%),
+        #0b0b13;
+}
+
+.genre-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 14px;
+    margin: 35px 0;
+}
+
+.genre-button {
+    padding: 12px 23px;
+    border: 1px solid rgba(167,139,250,0.28);
+    border-radius: 30px;
+    background: linear-gradient(145deg, #171522, #10101a);
+    color: #c7bddf;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.genre-button:hover {
+    color: #ffffff;
+    border-color: #a78bfa;
+    background: rgba(139,92,246,0.2);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 22px rgba(139,92,246,0.18);
+}
+
+.genre-button.active {
+    color: #ffffff;
+    border-color: #a78bfa;
+    background: linear-gradient(135deg, #9b75ed, #6842bc);
+    box-shadow: 0 5px 22px rgba(139,92,246,0.3);
+}
+
+.genre-button:focus-visible {
+    outline: 2px solid #c4b5fd;
+    outline-offset: 4px;
+}
+
+#genreMessage {
+    color: #a78bfa;
+    text-align: center;
+    margin: 20px 0;
+}
+
+#genreMovies {
+    margin-top: 35px;
+}
+
+@media (max-width: 650px) {
+    .genre-section {
+        padding: 70px 6%;
+    }
+
+    .genre-buttons {
+        gap: 10px;
+    }
+
+    .genre-button {
+        padding: 10px 17px;
+        font-size: 12px;
+    }
+}
