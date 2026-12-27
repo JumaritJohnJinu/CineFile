@@ -1,6 +1,5 @@
-
 // ==========================================
-// CINEFILE - HUSS HUSS HUSSS EDITION
+// CINEFILE - MOVIE DISCOVERY
 // ==========================================
 
 const IMAGE_URL = "https://image.tmdb.org/t/p/w500";
@@ -166,23 +165,40 @@ async function loadTrendingMovies() {
 }
 
 // ==========================================
-// HUSS HUSS HUSSS MOVIE POPUP
+// LOADING ANIMATION
 // ==========================================
 
-async function showMovieDetails(movieId) {
+function showMovieLoading() {
     movieDetails.innerHTML = `
         <div class="cine-modal-overlay">
-            <div class="huss-burst">HUSS HUSS HUSSS!</div>
             <div class="cine-modal-loading">
                 <div class="cine-loader"></div>
-                <p>Preparing your cinematic experience...</p>
+
+                <div class="huss-pulse">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <p>Loading movie...</p>
             </div>
         </div>
     `;
+}
 
-    movieDetails.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
+// ==========================================
+// MOVIE DETAILS POPUP
+// ==========================================
+
+async function showMovieDetails(movieId) {
+    showMovieLoading();
+
+    const overlay = movieDetails.querySelector(".cine-modal-overlay");
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            movieDetails.innerHTML = "";
+        }
     });
 
     try {
@@ -210,8 +226,6 @@ async function showMovieDetails(movieId) {
         movieDetails.innerHTML = `
             <div class="cine-modal-overlay">
 
-                <div class="huss-burst">HUSS HUSS HUSSS!</div>
-
                 <section class="cine-modal">
 
                     ${
@@ -220,6 +234,10 @@ async function showMovieDetails(movieId) {
                             style="background-image: url('${backdrop}')"></div>`
                         : ""
                     }
+
+                    <button class="close-details" aria-label="Close">
+                        &times;
+                    </button>
 
                     <div class="cine-modal-content">
 
@@ -268,13 +286,19 @@ async function showMovieDetails(movieId) {
             </div>
         `;
 
-        const overlay = movieDetails.querySelector(".cine-modal-overlay");
+        const modalOverlay = movieDetails.querySelector(".cine-modal-overlay");
 
-        overlay.addEventListener("click", event => {
-            if (event.target === overlay) {
+        modalOverlay.addEventListener("click", event => {
+            if (event.target === modalOverlay) {
                 movieDetails.innerHTML = "";
             }
         });
+
+        movieDetails
+            .querySelector(".close-details")
+            .addEventListener("click", () => {
+                movieDetails.innerHTML = "";
+            });
 
         movieDetails
             .querySelector(".detail-similar-button")
