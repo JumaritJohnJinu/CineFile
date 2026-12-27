@@ -201,20 +201,14 @@ function createMovieCard(movie, type = "normal") {
                 ? `<img class="movie-poster" src="${poster}" alt="${title}" loading="lazy">`
                 : `<div class="movie-poster">No poster</div>`
         }
-
         <div class="movie-info">
             <h3>${title}</h3>
             <p>⭐ ${rating}</p>
             <p>${releaseDate}</p>
-
-            <button
-                class="similar-button watchlist-toggle"
-                data-watchlist-id="${movie.id}"
-                type="button"
-            >
+            <button class="similar-button watchlist-toggle"
+                data-watchlist-id="${movie.id}" type="button">
                 ${added ? "✓ Added to Watchlist" : "+ Add to Watchlist"}
             </button>
-
             ${
                 type === "watchlist"
                     ? `<button class="similar-button remove-watchlist" type="button">Remove from Watchlist</button>`
@@ -240,9 +234,7 @@ function createMovieCard(movie, type = "normal") {
         });
     }
 
-    card.addEventListener("click", () => {
-        showMovieDetails(movie.id);
-    });
+    card.addEventListener("click", () => showMovieDetails(movie.id));
 
     return card;
 }
@@ -387,31 +379,94 @@ function renderCast(cast) {
     `;
 }
 
-// STREAMING PROVIDERS
+// STREAMING PROVIDER LINKS
 
-function renderProviderCard(provider, availabilityLink) {
+function getProviderSearchURL(providerName, movieTitle, fallbackLink) {
+    const name = String(providerName || "").toLowerCase();
+    const query = encodeURIComponent(movieTitle || "");
+
+    const providerSearches = [
+        {
+            match: ["netflix"],
+            url: `https://www.netflix.com/search?q=${query}`
+        },
+        {
+            match: ["prime video", "amazon prime"],
+            url: `https://www.primevideo.com/search/ref=atv_nb_sr?phrase=${query}`
+        },
+        {
+            match: ["youtube"],
+            url: `https://www.youtube.com/results?search_query=${query}`
+        },
+        {
+            match: ["amazon mx player", "mx player"],
+            url: `https://www.mxplayer.in/search?query=${query}`
+        },
+        {
+            match: ["jiohotstar", "hotstar"],
+            url: `https://www.hotstar.com/in/search?q=${query}`
+        },
+        {
+            match: ["sonyliv"],
+            url: `https://www.sonyliv.com/search?q=${query}`
+        },
+        {
+            match: ["zee5"],
+            url: `https://www.zee5.com/search?q=${query}`
+        },
+        {
+            match: ["apple tv"],
+            url: `https://tv.apple.com/search?term=${query}`
+        },
+        {
+            match: ["aha"],
+            url: `https://www.aha.video/search?query=${query}`
+        },
+        {
+            match: ["lionsgate play"],
+            url: `https://www.lionsgateplay.com/`
+        }
+    ];
+
+    for (const service of providerSearches) {
+        if (service.match.some(term => name.includes(term))) {
+            return service.url;
+        }
+    }
+
+    return safeExternalURL(fallbackLink);
+}
+
+function renderProviderCard(provider, movieTitle, fallbackLink) {
     const logo = provider.logo_path
         ? PROVIDER_IMAGE_URL + provider.logo_path
         : "";
 
     const name = escapeHTML(provider.provider_name || "Streaming service");
-    const safeLink = safeExternalURL(availabilityLink);
+
+    const link = getProviderSearchURL(
+        provider.provider_name,
+        movieTitle,
+        fallbackLink
+    );
 
     const content = `
         ${
             logo
-                ? `<img src="${logo}" alt="" loading="lazy">`
+                ? `<img src="${logo}" alt="${name}" loading="lazy">`
                 : `<span class="cine-provider-placeholder">▶</span>`
         }
         <span>${name}</span>
+        <span class="cine-provider-arrow">↗</span>
     `;
 
-    if (safeLink) {
+    if (link) {
         return `
             <a class="cine-provider-card"
-               href="${safeLink}"
+               href="${link}"
                target="_blank"
-               rel="noopener noreferrer">
+               rel="noopener noreferrer"
+               title="Search ${name} for ${escapeHTML(movieTitle)}">
                 ${content}
             </a>
         `;
@@ -420,32 +475,127 @@ function renderProviderCard(provider, availabilityLink) {
     return `<div class="cine-provider-card">${content}</div>`;
 }
 
-function renderProviderCategory(title, providers, availabilityLink) {
+function renderProviderCategory(title, providers, movieTitle, fallbackLink) {
     if (!Array.isArray(providers) || providers.length === 0) {
         return "";
     }
+
+    const uniqueProviders = [];
+    const seen = new Set();
+
+    providers.forEach(provider => {
+        if (!provider || !provider.provider_name) return;
+
+        const key = provider.provider_id || provider.provider_name;
+
+        if (!seen.has(key)) {
+            seen.add(key);
+            uniqueProviders.push(provider);
+        }
+    });
+
+    if (uniqueProviders.length === 0) return "";
 
     return `
         <div class="cine-provider-group">
             <h4>${title}</h4>
             <div class="cine-provider-list">
-                ${providers.map(provider =>
-                    renderProviderCard(provider, availabilityLink)
+                ${uniqueProviders.map(provider =>
+                    renderProviderCard(provider, movieTitle, fallbackLink)
                 ).join("")}
             </div>
         </div>
     `;
 }
 
-function renderStreaming(providers) {
+function addStreamingStyles() {
+    if (document.getElementById("cinefile-streaming-styles")) return;
+
+    const style = document.createElement("style");
+    style.id = "cinefile-streaming-styles";
+
+    style.textContent = `
+        .cine-provider-card {
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform .2s ease, border-color .2s ease;
+        }
+
+        a.cine-provider-card:hover {
+            transform: translateY(-3px);
+            border-color: #a78bfa;
+        }
+
+        .cine-provider-card img {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .cine-provider-arrow {
+            margin-left: auto;
+            color: #a78bfa;
+        }
+
+        .cine-provider-group h4 {
+            margin-bottom: 14px;
+        }
+
+        .cine-provider-group {
+            margin-bottom: 25px;
+        }
+
+        .cine-streaming-content {
+            display: grid;
+            gap: 12px;
+        }
+
+        .cine-stream-region {
+            color: #a78bfa;
+        }
+
+        .cine-provider-placeholder {
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: rgba(139,92,246,.2);
+        }
+    `;
+
+    document.head.appendChild(style);
+}
+
+// FREE AND PAID STREAMING
+
+function renderStreaming(providers, movieTitle) {
+    addStreamingStyles();
+
     const link = safeExternalURL(providers?.link);
 
+    const freeProviders = [
+        ...(providers?.free || []),
+        ...(providers?.ads || [])
+    ];
+
+    const paidProviders = providers?.flatrate || [];
+
     const categories = [
-        renderProviderCategory("Stream", providers?.flatrate, link),
-        renderProviderCategory("Free", providers?.free, link),
-        renderProviderCategory("Free with ads", providers?.ads, link),
-        renderProviderCategory("Rent", providers?.rent, link),
-        renderProviderCategory("Buy", providers?.buy, link)
+        renderProviderCategory(
+            "🟢 Free to Watch",
+            freeProviders,
+            movieTitle,
+            link
+        ),
+        renderProviderCategory(
+            "🔵 Paid Subscription",
+            paidProviders,
+            movieTitle,
+            link
+        )
     ].join("");
 
     if (!categories) {
@@ -453,8 +603,8 @@ function renderStreaming(providers) {
             <section class="cine-streaming-section">
                 <h3>Where to Watch</h3>
                 <p class="cine-stream-empty">
-                    Streaming availability in India is not listed right now.
-                    Check again later.
+                    No free or subscription streaming options are currently
+                    listed for this movie in India.
                 </p>
             </section>
         `;
@@ -473,13 +623,19 @@ function renderStreaming(providers) {
 
             ${
                 link
-                    ? `<a class="cine-justwatch-link" href="${link}" target="_blank" rel="noopener noreferrer">See all availability on JustWatch ↗</a>`
+                    ? `<a class="cine-justwatch-link"
+                         href="${link}"
+                         target="_blank"
+                         rel="noopener noreferrer">
+                         See all availability on JustWatch ↗
+                       </a>`
                     : ""
             }
 
             <p class="cine-stream-credit">
-                Streaming availability information provided by JustWatch.
-                Availability may change.
+                Free and subscription streaming information provided by
+                JustWatch. Provider icons open the relevant service search
+                where supported. Availability may change.
             </p>
         </section>
     `;
@@ -528,7 +684,6 @@ async function showMovieDetails(movieId) {
         movieDetails.innerHTML = `
             <div class="cine-modal-overlay" id="movieModal">
                 <div class="cine-modal cine-modal-upgraded">
-
                     <button class="close-details" id="closeDetails"
                         type="button" aria-label="Close">×</button>
 
@@ -550,7 +705,6 @@ async function showMovieDetails(movieId) {
                     }
 
                     <div class="cine-detail-main">
-
                         ${
                             poster
                                 ? `<img class="cine-detail-poster" src="${poster}" alt="${escapeHTML(movie.title)}">`
@@ -605,11 +759,11 @@ async function showMovieDetails(movieId) {
                     </div>
 
                     ${renderCast(cast)}
-                    ${renderStreaming(providers)}
+                    ${renderStreaming(providers, movie.title)}
 
                     <p class="cine-unofficial-note">
-                        CineFile only displays streaming availability from listed providers.
-                        We do not link to unofficial or pirated copies.
+                        CineFile displays streaming availability from listed
+                        providers. We do not host or stream movies.
                     </p>
                 </div>
             </div>
