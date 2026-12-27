@@ -773,3 +773,7 @@ button {
         font-size: 25px;
     }
 }
+.huss-animation span {
+    animation-iteration-count: 1 !important;
+    animation-fill-mode: forwards !important;
+}
