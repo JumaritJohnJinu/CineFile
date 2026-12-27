@@ -23,18 +23,18 @@ function escapeHTML(value) {
     })[character]);
 }
 
-/* WATCHLIST STORAGE */
+// WATCHLIST
 
 function getWatchlist() {
     try {
         return JSON.parse(localStorage.getItem(WATCHLIST_KEY)) || [];
-    } catch (error) {
+    } catch {
         return [];
     }
 }
 
-function saveWatchlist(watchlist) {
-    localStorage.setItem(WATCHLIST_KEY, JSON.stringify(watchlist));
+function saveWatchlist(list) {
+    localStorage.setItem(WATCHLIST_KEY, JSON.stringify(list));
 }
 
 function isInWatchlist(movieId) {
@@ -42,35 +42,23 @@ function isInWatchlist(movieId) {
 }
 
 function addToWatchlist(movie) {
-    const watchlist = getWatchlist();
+    const list = getWatchlist();
 
-    if (watchlist.some(item => item.id === movie.id)) {
-        return false;
+    if (!list.some(item => item.id === movie.id)) {
+        list.push(movie);
+        saveWatchlist(list);
     }
 
-    const savedMovie = {
-        id: movie.id,
-        title: movie.title,
-        poster_path: movie.poster_path || "",
-        vote_average: movie.vote_average || 0,
-        release_date: movie.release_date || "",
-        overview: movie.overview || ""
-    };
-
-    watchlist.push(savedMovie);
-    saveWatchlist(watchlist);
     renderWatchlist();
-
-    return true;
+    updateWatchlistButtons(movie.id);
 }
 
 function removeFromWatchlist(movieId) {
-    const watchlist = getWatchlist().filter(
-        movie => movie.id !== movieId
-    );
+    const updated = getWatchlist().filter(movie => movie.id !== movieId);
 
-    saveWatchlist(watchlist);
+    saveWatchlist(updated);
     renderWatchlist();
+    updateWatchlistButtons(movieId);
 }
 
 function toggleWatchlist(movie) {
@@ -79,51 +67,42 @@ function toggleWatchlist(movie) {
     } else {
         addToWatchlist(movie);
     }
-
-    updateWatchlistButtons(movie.id);
 }
 
 function updateWatchlistButtons(movieId) {
-    const saved = isInWatchlist(movieId);
+    const added = isInWatchlist(movieId);
 
     document.querySelectorAll(`[data-watchlist-id="${movieId}"]`)
         .forEach(button => {
-            button.textContent = saved
+            button.textContent = added
                 ? "✓ Added to Watchlist"
                 : "+ Add to Watchlist";
         });
 }
 
 function renderWatchlist() {
-    const watchlist = getWatchlist();
+    if (!watchlistMovies) return;
+
+    const list = getWatchlist();
 
     watchlistMovies.innerHTML = "";
 
-    if (watchlist.length === 0) {
+    if (list.length === 0) {
         watchlistMessage.textContent =
-            "Your watchlist is empty. Find a movie and add it to your collection.";
-
-        watchlistMovies.innerHTML = `
-            <div class="empty-state">
-                <div class="empty-icon">♡</div>
-                <h3>Your collection starts here.</h3>
-                <p>Add movies you want to watch and find them here anytime.</p>
-            </div>
-        `;
+            "Your watchlist is empty. Find a movie and save it here.";
 
         return;
     }
 
     watchlistMessage.textContent =
-        `${watchlist.length} movie${watchlist.length === 1 ? "" : "s"} saved in your collection.`;
+        `You have ${list.length} movie${list.length === 1 ? "" : "s"} saved.`;
 
-    watchlist.forEach(movie => {
-        const card = createMovieCard(movie, "watchlist");
-        watchlistMovies.appendChild(card);
+    list.forEach(movie => {
+        watchlistMovies.appendChild(createMovieCard(movie, "watchlist"));
     });
 }
 
-/* LOADING ANIMATION */
+// LOADING ANIMATION
 
 function showMovieLoading() {
     movieDetails.innerHTML = `
@@ -140,9 +119,7 @@ function showMovieLoading() {
 function hideMovieLoading() {
     const loader = movieDetails.querySelector(".cine-modal-loading");
 
-    if (loader) {
-        loader.remove();
-    }
+    if (loader) loader.remove();
 }
 
 function startLoading() {
@@ -175,7 +152,7 @@ async function finishLoading(request) {
     return true;
 }
 
-/* MOVIE CARDS */
+// MOVIE CARDS
 
 function createMovieCard(movie, type = "normal") {
     const card = document.createElement("div");
@@ -185,49 +162,55 @@ function createMovieCard(movie, type = "normal") {
         ? IMAGE_URL + movie.poster_path
         : "";
 
-    const saved = isInWatchlist(movie.id);
+    const title = escapeHTML(movie.title || "Untitled");
+    const rating = Number(movie.vote_average || 0).toFixed(1);
+    const releaseDate = escapeHTML(
+        movie.release_date || "Release date unavailable"
+    );
+
+    const added = isInWatchlist(movie.id);
 
     card.innerHTML = `
         ${
             poster
-                ? `<img class="movie-poster" src="${poster}" alt="${escapeHTML(movie.title)}">`
+                ? `<img class="movie-poster" src="${poster}" alt="${title}">`
                 : `<div class="movie-poster">No poster</div>`
         }
 
         <div class="movie-info">
+            <h3>${title}</h3>
 
-            <h3>${escapeHTML(movie.title)}</h3>
+            <p>⭐ ${rating}</p>
 
-            <p>⭐ ${Number(movie.vote_average || 0).toFixed(1)}</p>
+            <p>${releaseDate}</p>
 
-            <p>${escapeHTML(movie.release_date || "Release date unavailable")}</p>
-
-            <button class="similar-button watchlist-button"
-                data-watchlist-id="${movie.id}">
-                ${saved ? "✓ Added to Watchlist" : "+ Add to Watchlist"}
+            <button
+                class="similar-button watchlist-toggle"
+                data-watchlist-id="${movie.id}"
+            >
+                ${added ? "✓ Added to Watchlist" : "+ Add to Watchlist"}
             </button>
 
             ${
                 type === "watchlist"
-                    ? `<button class="similar-button remove-button">Remove from Watchlist</button>`
-                    : `<button class="similar-button find-similar-button">Find Similar</button>`
+                    ? `<button class="similar-button remove-watchlist">Remove from Watchlist</button>`
+                    : `<button class="similar-button find-similar">Find Similar</button>`
             }
-
         </div>
     `;
 
-    card.querySelector(".watchlist-button").addEventListener("click", event => {
+    card.querySelector(".watchlist-toggle").addEventListener("click", event => {
         event.stopPropagation();
         toggleWatchlist(movie);
     });
 
     if (type === "watchlist") {
-        card.querySelector(".remove-button").addEventListener("click", event => {
+        card.querySelector(".remove-watchlist").addEventListener("click", event => {
             event.stopPropagation();
             removeFromWatchlist(movie.id);
         });
     } else {
-        card.querySelector(".find-similar-button").addEventListener("click", event => {
+        card.querySelector(".find-similar").addEventListener("click", event => {
             event.stopPropagation();
             findSimilar(movie.id, movie.title);
         });
@@ -251,7 +234,6 @@ function displayMovies(movies, container) {
                 <p>Try searching for another movie.</p>
             </div>
         `;
-
         return;
     }
 
@@ -260,7 +242,7 @@ function displayMovies(movies, container) {
     });
 }
 
-/* SEARCH */
+// SEARCH
 
 async function getRecommendations() {
     const query = movieInput.value.trim();
@@ -303,7 +285,7 @@ async function getRecommendations() {
     }
 }
 
-/* SIMILAR MOVIES */
+// SIMILAR MOVIES
 
 async function findSimilar(movieId, movieTitle) {
     const request = startLoading();
@@ -316,7 +298,9 @@ async function findSimilar(movieId, movieTitle) {
         const movies = await response.json();
 
         if (!response.ok) {
-            throw new Error(movies.error || "Could not find recommendations.");
+            throw new Error(
+                movies.error || "Could not find recommendations."
+            );
         }
 
         const completed = await finishLoading(request);
@@ -336,7 +320,7 @@ async function findSimilar(movieId, movieTitle) {
     }
 }
 
-/* MOVIE DETAILS */
+// MOVIE DETAILS
 
 async function showMovieDetails(movieId) {
     const request = startLoading();
@@ -346,7 +330,9 @@ async function showMovieDetails(movieId) {
         const movie = await response.json();
 
         if (!response.ok) {
-            throw new Error(movie.error || "Could not load movie details.");
+            throw new Error(
+                movie.error || "Could not load movie details."
+            );
         }
 
         const completed = await finishLoading(request);
@@ -361,11 +347,10 @@ async function showMovieDetails(movieId) {
             ? movie.genres.map(genre => escapeHTML(genre.name)).join(" • ")
             : "Not available";
 
-        const saved = isInWatchlist(movie.id);
+        const added = isInWatchlist(movie.id);
 
         movieDetails.innerHTML = `
             <div class="cine-modal-overlay" id="movieModal">
-
                 <div class="cine-modal">
 
                     <button class="close-details" id="closeDetails">×</button>
@@ -398,35 +383,41 @@ async function showMovieDetails(movieId) {
                             ${escapeHTML(movie.overview || "No description available.")}
                         </p>
 
-                        <button class="detail-similar-button"
+                        <button
+                            class="detail-similar-button"
                             id="detailWatchlist"
-                            data-watchlist-id="${movie.id}">
-                            ${saved ? "✓ Added to Watchlist" : "+ Add to Watchlist"}
+                            data-watchlist-id="${movie.id}"
+                        >
+                            ${added ? "✓ Added to Watchlist" : "+ Add to Watchlist"}
                         </button>
 
-                        <br><br>
-
-                        <button class="detail-similar-button" id="detailSimilar">
+                        <button
+                            class="detail-similar-button"
+                            id="detailSimilar"
+                        >
                             Find Similar Movies
                         </button>
 
                     </div>
-
                 </div>
-
             </div>
         `;
 
-        document.getElementById("closeDetails").addEventListener("click", closeMovieDetails);
+        document.getElementById("closeDetails").addEventListener("click", () => {
+            activeRequest++;
+            movieDetails.innerHTML = "";
+        });
 
         document.getElementById("movieModal").addEventListener("click", event => {
             if (event.target.id === "movieModal") {
-                closeMovieDetails();
+                activeRequest++;
+                movieDetails.innerHTML = "";
             }
         });
 
         document.getElementById("detailWatchlist").addEventListener("click", () => {
             toggleWatchlist(movie);
+            updateWatchlistButtons(movie.id);
         });
 
         document.getElementById("detailSimilar").addEventListener("click", () => {
@@ -442,12 +433,7 @@ async function showMovieDetails(movieId) {
     }
 }
 
-function closeMovieDetails() {
-    activeRequest++;
-    movieDetails.innerHTML = "";
-}
-
-/* TRENDING */
+// TRENDING MOVIES
 
 async function loadTrendingMovies() {
     try {
@@ -455,7 +441,7 @@ async function loadTrendingMovies() {
         const movies = await response.json();
 
         if (!response.ok) {
-            throw new Error("Could not load trending movies.");
+            throw new Error(movies.error || "Could not load trending movies.");
         }
 
         displayMovies(movies, trendingMovies);
@@ -463,14 +449,15 @@ async function loadTrendingMovies() {
     } catch (error) {
         trendingMovies.innerHTML = `
             <div class="empty-state">
-                <h3>Trending movies unavailable.</h3>
-                <p>Please try again later.</p>
+                <div class="empty-icon">✦</div>
+                <h3>Movies are taking a break.</h3>
+                <p>${escapeHTML(error.message)}</p>
             </div>
         `;
     }
 }
 
-/* KEYBOARD SUPPORT */
+// KEYBOARD SUPPORT
 
 movieInput.addEventListener("keydown", event => {
     if (event.key === "Enter") {
@@ -479,12 +466,13 @@ movieInput.addEventListener("keydown", event => {
 });
 
 document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && movieDetails.innerHTML !== "") {
-        closeMovieDetails();
+    if (event.key === "Escape") {
+        activeRequest++;
+        movieDetails.innerHTML = "";
     }
 });
 
-/* START WEBSITE */
+// STARTUP
 
 renderWatchlist();
 loadTrendingMovies();
