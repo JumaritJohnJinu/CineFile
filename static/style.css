@@ -256,7 +256,7 @@ button {
     white-space: nowrap;
 }
 
-/* DISCOVER / SEARCH */
+/* SEARCH */
 
 .search-section {
     padding: 100px 9%;
@@ -362,6 +362,45 @@ button {
     border-radius: 30px;
     font-size: 10px;
     letter-spacing: 1.5px;
+}
+
+/* GENRES */
+
+.genre-section {
+    padding: 90px 9%;
+    background: #0b0b13;
+}
+
+.genre-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 30px 0;
+}
+
+.genre-button {
+    padding: 11px 20px;
+    border: 1px solid rgba(167,139,250,0.25);
+    border-radius: 30px;
+    color: #c9c1dc;
+    background: rgba(255,255,255,0.035);
+    font-size: 13px;
+    transition: 0.25s;
+}
+
+.genre-button:hover,
+.genre-button.active {
+    background: var(--purple-bright);
+    border-color: var(--purple);
+    color: white;
+    box-shadow: 0 5px 20px rgba(139,92,246,0.2);
+    transform: translateY(-2px);
+}
+
+.genre-message {
+    color: var(--purple);
+    font-size: 13px;
+    margin: 20px 0;
 }
 
 /* MOVIE GRID */
@@ -494,98 +533,360 @@ button {
     inset: 0;
     z-index: 300;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: center;
     padding: 25px;
-    background: rgba(0,0,0,0.85);
+    background: rgba(0,0,0,0.88);
     backdrop-filter: blur(12px);
     overflow-y: auto;
 }
 
 .cine-modal {
     position: relative;
-    display: flex;
-    gap: 30px;
+    display: block;
     width: 100%;
-    max-width: 850px;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 35px;
+    max-width: 1000px;
+    max-height: none;
+    overflow: hidden;
+    padding: 0 0 35px;
     border: 1px solid rgba(167,139,250,0.25);
-    border-radius: 16px;
+    border-radius: 18px;
     background: #13121d;
     box-shadow: 0 25px 90px rgba(0,0,0,0.6);
+    margin: auto 0;
 }
 
 .close-details {
     position: absolute;
-    top: 15px;
+    top: 18px;
     right: 18px;
-    width: 35px;
-    height: 35px;
-    border: none;
+    width: 40px;
+    height: 40px;
+    border: 1px solid rgba(255,255,255,0.15);
     border-radius: 50%;
-    background: rgba(255,255,255,0.08);
+    background: rgba(8,8,14,0.7);
     color: white;
-    font-size: 24px;
-    z-index: 5;
+    font-size: 26px;
+    z-index: 10;
+    transition: 0.25s;
 }
 
 .close-details:hover {
     background: var(--purple-bright);
+    transform: rotate(90deg);
 }
 
-.cine-modal-poster {
-    width: 250px;
-    max-width: 40%;
-    align-self: flex-start;
-    border-radius: 10px;
-    object-fit: cover;
+/* DETAIL BACKDROP */
+
+.cine-detail-backdrop {
+    min-height: 340px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 45px;
+    background-position: center 30%;
+    background-size: cover;
+    isolation: isolate;
 }
 
-.cine-modal-info {
-    flex: 1;
-    min-width: 0;
-    padding-top: 10px;
+.cine-detail-backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+        linear-gradient(0deg, #13121d 0%, rgba(19,18,29,0.15) 100%),
+        linear-gradient(90deg, rgba(8,8,14,0.8), transparent);
+}
+
+.cine-backdrop-content {
+    max-width: 700px;
+}
+
+.cine-backdrop-content h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: clamp(30px, 5vw, 52px);
+    line-height: 1.1;
+    margin: 8px 0 12px;
 }
 
 .cine-modal-label {
     color: var(--purple);
     font-size: 10px;
+    font-weight: 700;
     letter-spacing: 3px;
-    margin-bottom: 12px;
-}
-
-.cine-modal-info h2 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 32px;
-    line-height: 1.2;
-    margin-bottom: 15px;
 }
 
 .cine-modal-rating {
     color: #f5ca75;
     font-size: 14px;
-    margin-bottom: 12px;
 }
 
-.cine-modal-genres,
-.cine-modal-facts {
+/* DETAIL MAIN CONTENT */
+
+.cine-detail-main {
+    display: flex;
+    align-items: flex-start;
+    gap: 30px;
+    padding: 10px 40px 35px;
+}
+
+.cine-detail-poster {
+    width: 220px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    object-fit: cover;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+    background: var(--surface-light);
+}
+
+.cine-detail-description {
+    flex: 1;
+    min-width: 0;
+}
+
+.cine-detail-description h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 32px;
+    line-height: 1.2;
+    margin: 8px 0 12px;
+}
+
+.cine-detail-overview {
+    font-family: 'Outfit', sans-serif;
+    font-size: 19px;
+    margin: 18px 0 8px;
+}
+
+.cine-detail-description > p:not(.cine-modal-label):not(.cine-modal-rating) {
+    color: #c4bfd0;
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+.cine-detail-genres {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 18px 0;
+}
+
+.cine-detail-genres span {
+    padding: 6px 12px;
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 20px;
+    color: var(--purple);
+    background: rgba(139,92,246,0.09);
+    font-size: 11px;
+}
+
+.cine-detail-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin: 20px 0;
     color: var(--muted);
     font-size: 12px;
-    line-height: 2;
+}
+
+.cine-detail-facts strong {
+    color: #eee9fa;
+}
+
+.cine-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.cine-detail-actions .detail-similar-button {
+    width: auto;
+    min-width: 180px;
+    margin: 0;
+}
+
+/* CAST SECTION */
+
+.cine-cast-section,
+.cine-streaming-section {
+    padding: 25px 40px;
+    border-top: 1px solid var(--border);
+}
+
+.cine-cast-section h3,
+.cine-streaming-section h3 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 22px;
+    margin-bottom: 20px;
+}
+
+.cine-cast-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(125px, 1fr));
+    gap: 18px;
+}
+
+.cine-cast-card {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: rgba(255,255,255,0.025);
+    transition: 0.25s;
+}
+
+.cine-cast-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(167,139,250,0.5);
+}
+
+.cine-cast-card img,
+.cine-cast-placeholder {
+    display: block;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    object-fit: cover;
+    background: #201d2d;
+}
+
+.cine-cast-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--purple);
+    font-size: 35px;
+}
+
+.cine-cast-info {
+    padding: 11px;
+}
+
+.cine-cast-info strong,
+.cine-cast-info span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.cine-cast-info strong {
+    color: white;
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+.cine-cast-info span {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+/* STREAMING PROVIDERS */
+
+.cine-streaming-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.cine-stream-region {
+    color: var(--purple);
+    border: 1px solid rgba(167,139,250,0.3);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+}
+
+.cine-provider-group {
+    margin: 22px 0;
+}
+
+.cine-provider-group h4 {
+    color: #d9d3e7;
+    font-size: 13px;
     margin-bottom: 12px;
 }
 
-.cine-modal-overview {
-    color: #d0cbdc;
-    font-size: 13px;
-    line-height: 1.8;
-    margin: 20px 0;
+.cine-provider-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
-.detail-similar-button {
-    max-width: 250px;
+.cine-provider-card {
+    min-width: 115px;
+    max-width: 160px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: rgba(255,255,255,0.035);
+    transition: 0.25s;
+}
+
+a.cine-provider-card:hover {
+    border-color: var(--purple);
+    background: rgba(139,92,246,0.12);
+    transform: translateY(-3px);
+}
+
+.cine-provider-card img,
+.cine-provider-placeholder {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    border-radius: 7px;
+    object-fit: cover;
+}
+
+.cine-provider-placeholder {
+    display: grid;
+    place-items: center;
+    color: var(--purple);
+    background: var(--surface-light);
+}
+
+.cine-provider-card span:last-child {
+    color: #e7e1f2;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.cine-justwatch-link {
+    display: inline-block;
+    margin-top: 10px;
+    color: var(--purple);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.cine-justwatch-link:hover {
+    color: white;
+}
+
+.cine-stream-credit,
+.cine-unofficial-note {
+    color: #858092;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 15px;
+}
+
+.cine-stream-empty {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.cine-unofficial-note {
+    margin: 10px 40px 0;
+    padding: 15px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: rgba(255,255,255,0.02);
 }
 
 /* HUSS LOADING ANIMATION */
@@ -635,14 +936,12 @@ button {
         transform: scale(0.9);
         text-shadow: none;
     }
-
     50% {
         opacity: 1;
         transform: scale(1.12);
         color: white;
         text-shadow: 0 0 25px #9b75ed;
     }
-
     100% {
         opacity: 0.65;
         transform: scale(1);
@@ -702,7 +1001,8 @@ button {
 
     .search-section,
     .trending-section,
-    .watchlist-section {
+    .watchlist-section,
+    .genre-section {
         padding-left: 6%;
         padding-right: 6%;
     }
@@ -761,7 +1061,8 @@ button {
 
     .search-section,
     .trending-section,
-    .watchlist-section {
+    .watchlist-section,
+    .genre-section {
         padding: 70px 6%;
     }
 
@@ -805,28 +1106,75 @@ button {
         padding: 9px 5px;
     }
 
+    .cine-modal-overlay {
+        padding: 10px;
+    }
+
     .cine-modal {
+        border-radius: 12px;
+    }
+
+    .cine-detail-backdrop {
+        min-height: 240px;
+        padding: 25px 20px;
+    }
+
+    .cine-detail-main {
         flex-direction: column;
         align-items: center;
-        padding: 25px 18px;
-        gap: 18px;
+        padding: 15px 20px 25px;
+        gap: 20px;
     }
 
-    .cine-modal-poster {
-        width: 180px;
-        max-width: 75%;
+    .cine-detail-poster {
+        width: 160px;
     }
 
-    .cine-modal-info {
+    .cine-detail-description {
         width: 100%;
     }
 
-    .cine-modal-info h2 {
+    .cine-detail-description h2 {
         font-size: 25px;
     }
 
-    .detail-similar-button {
+    .cine-detail-actions {
+        flex-direction: column;
+    }
+
+    .cine-detail-actions .detail-similar-button {
+        width: 100%;
+    }
+
+    .cine-cast-section,
+    .cine-streaming-section {
+        padding: 22px 20px;
+    }
+
+    .cine-cast-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .cine-cast-info {
+        padding: 8px;
+    }
+
+    .cine-cast-info strong {
+        font-size: 10px;
+    }
+
+    .cine-cast-info span {
+        font-size: 9px;
+    }
+
+    .cine-provider-card {
+        min-width: 0;
         max-width: 100%;
+    }
+
+    .cine-unofficial-note {
+        margin: 10px 20px 0;
     }
 }
 
@@ -838,134 +1186,8 @@ button {
     .hero h1 {
         font-size: 45px;
     }
-}
 
-/* =========================================
-   GENRE DISCOVERY - CINEMATIC BUTTONS
-   ========================================= */
-
-.genre-section {
-    padding: 90px 9%;
-    background:
-        radial-gradient(ellipse at 80% 20%, rgba(139,92,246,0.12), transparent 45%),
-        #0b0b13;
-}
-
-.genre-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 14px;
-    margin: 35px 0;
-}
-
-.genre-button {
-    padding: 12px 23px;
-    border: 1px solid rgba(167,139,250,0.28);
-    border-radius: 30px;
-    background: linear-gradient(145deg, #171522, #10101a);
-    color: #c7bddf;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: 0.3px;
-    cursor: pointer;
-    transition: all 0.25s ease;
-}
-
-.genre-button:hover {
-    color: #ffffff;
-    border-color: #a78bfa;
-    background: rgba(139,92,246,0.2);
-    transform: translateY(-3px);
-    box-shadow: 0 6px 22px rgba(139,92,246,0.18);
-}
-
-.genre-button.active {
-    color: #ffffff;
-    border-color: #a78bfa;
-    background: linear-gradient(135deg, #9b75ed, #6842bc);
-    box-shadow: 0 5px 22px rgba(139,92,246,0.3);
-}
-
-.genre-button:focus-visible {
-    outline: 2px solid #c4b5fd;
-    outline-offset: 4px;
-}
-
-#genreMessage {
-    color: #a78bfa;
-    text-align: center;
-    margin: 20px 0;
-}
-
-#genreMovies {
-    margin-top: 35px;
-}
-
-@media (max-width: 650px) {
-    .genre-section {
-        padding: 70px 6%;
-    }
-
-    .genre-buttons {
-        gap: 10px;
-    }
-
-    .genre-button {
-        padding: 10px 17px;
-        font-size: 12px;
-    }
-}
-
-/* ===== CINEFILE GENRE BUTTON REDESIGN ===== */
-
-#genres .genre-buttons {
-    display: flex !important;
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 13px !important;
-    margin: 35px auto !important;
-}
-
-#genres .genre-buttons .genre-button {
-    appearance: none !important;
-    background: linear-gradient(135deg, #191426, #100e19) !important;
-    color: #d8c9ff !important;
-    border: 1px solid #63469b !important;
-    border-radius: 50px !important;
-    padding: 13px 25px !important;
-    font-family: 'DM Sans', sans-serif !important;
-    font-size: 14px !important;
-    font-weight: 600 !important;
-    letter-spacing: 0.3px !important;
-    cursor: pointer !important;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.25) !important;
-    transition: all 0.25s ease !important;
-}
-
-#genres .genre-buttons .genre-button:hover {
-    background: linear-gradient(135deg, #7548bd, #48247e) !important;
-    color: #ffffff !important;
-    border-color: #b99aff !important;
-    transform: translateY(-4px) !important;
-    box-shadow: 0 8px 25px rgba(139,92,246,0.3) !important;
-}
-
-#genres .genre-buttons .genre-button.active {
-    background: linear-gradient(135deg, #a477f5, #6939b5) !important;
-    color: #ffffff !important;
-    border-color: #c7aaff !important;
-    box-shadow: 0 0 22px rgba(155,110,255,0.4) !important;
-}
-
-#genres .genre-buttons .genre-button:focus-visible {
-    outline: 2px solid #c7aaff !important;
-    outline-offset: 4px !important;
-}
-
-@media (max-width: 600px) {
-    #genres .genre-buttons .genre-button {
-        padding: 10px 18px !important;
-        font-size: 12px !important;
+    .cine-cast-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 }
