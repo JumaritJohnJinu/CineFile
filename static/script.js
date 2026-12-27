@@ -38,6 +38,15 @@ function displayMovies(movies, container) {
         card.querySelector(".similar-button").addEventListener("click", () => {
             findSimilar(movie.id, movie.title);
         });
+        
+card.addEventListener("click", (event) => {
+    if (event.target.closest(".similar-button")) {
+        return;
+    }
+
+    showMovieDetails(movie.id);
+});
+
 
         container.appendChild(card);
     });
