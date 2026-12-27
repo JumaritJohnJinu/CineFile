@@ -7,7 +7,7 @@
     <meta name="description" content="CineFile - Discover your next favourite movie.">
     <title>CineFile | Discover Your Next Favourite</title>
 
-    <link rel="stylesheet" href="/static/style.css?v=4">
+    <link rel="stylesheet" href="/static/style.css?v=5">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +22,7 @@
         <nav class="nav-links">
             <a href="#home" class="active">Home</a>
             <a href="#discover">Discover</a>
+            <a href="#genres">Genres</a>
             <a href="#trending">Trending</a>
             <a href="#watchlist">My Watchlist</a>
         </nav>
@@ -94,6 +95,24 @@
             <div id="movieDetails" class="movie-details"></div>
         </section>
 
+        <!-- GENRE DISCOVERY -->
+
+        <section class="genre-section" id="genres">
+            <div class="section-heading">
+                <p class="eyebrow">EXPLORE YOUR TASTE</p>
+                <h2>Browse by <span>Genre.</span></h2>
+                <p>Choose your mood. We'll find the movies.</p>
+            </div>
+
+            <div id="genreMessage" class="message">
+                Loading movie genres...
+            </div>
+
+            <div id="genreButtons" class="genre-buttons"></div>
+
+            <div id="genreMovies" class="movie-grid"></div>
+        </section>
+
         <section class="trending-section" id="trending">
             <div class="section-title-row">
                 <div>
@@ -138,7 +157,7 @@
         </p>
     </footer>
 
-    <script src="/static/script.js?v=4"></script>
+    <script src="/static/script.js?v=5"></script>
 
 </body>
 </html>
