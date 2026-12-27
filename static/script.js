@@ -11,6 +11,8 @@ const message = document.getElementById("message");
 const trendingMovies = document.getElementById("trendingMovies");
 const movieDetails = document.getElementById("movieDetails");
 
+const MIN_LOADING_TIME = 1500;
+
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -22,6 +24,53 @@ function escapeHTML(value) {
 }
 
 // ==========================================
+// LOADING ANIMATION
+// ==========================================
+
+function showMovieLoading() {
+    movieDetails.innerHTML = `
+        <div class="cine-modal-overlay">
+            <div class="cine-modal-loading">
+
+                <div class="cine-loader"></div>
+
+                <div class="huss-animation">
+                    <span>HUSS</span>
+                    <span>HUSS</span>
+                    <span>HUSSS!</span>
+                </div>
+
+                <p>Preparing your cinematic experience...</p>
+
+            </div>
+        </div>
+    `;
+
+    const overlay = movieDetails.querySelector(".cine-modal-overlay");
+
+    overlay.addEventListener("click", event => {
+        if (event.target === overlay) {
+            movieDetails.innerHTML = "";
+        }
+    });
+}
+
+async function waitForLoading(startTime) {
+    const elapsed = Date.now() - startTime;
+    const remaining = Math.max(0, MIN_LOADING_TIME - elapsed);
+
+    if (remaining > 0) {
+        await new Promise(resolve => setTimeout(resolve, remaining));
+    }
+}
+
+function loadingIsVisible() {
+    return Boolean(
+        movieDetails.querySelector(".cine-modal-loading")
+    );
+}
+
+// ==========================================
 // MOVIE CARDS
 // ==========================================
 
@@ -29,7 +78,13 @@ function displayMovies(movies, container) {
     container.innerHTML = "";
 
     if (!movies || movies.length === 0) {
-        container.innerHTML = "<p>No movies found.</p>";
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">✦</div>
+                <h3>No movies found.</h3>
+                <p>Try searching for another movie.</p>
+            </div>
+        `;
         return;
     }
 
@@ -45,7 +100,8 @@ function displayMovies(movies, container) {
             ${
                 poster
                 ? `<img class="movie-poster"
-                    src="${poster}" alt="Movie poster">`
+                    src="${poster}"
+                    alt="${escapeHTML(movie.title)} poster">`
                 : `<div class="movie-poster">No poster available</div>`
             }
 
@@ -86,9 +142,12 @@ async function getRecommendations() {
         return;
     }
 
-    message.textContent = "Searching the movie universe...";
+    const loadingStarted = Date.now();
+
+    showMovieLoading();
+
     results.innerHTML = "";
-    movieDetails.innerHTML = "";
+    message.textContent = "";
 
     try {
         const response = await fetch(
@@ -101,10 +160,25 @@ async function getRecommendations() {
             throw new Error(movies.error || "Search failed.");
         }
 
+        await waitForLoading(loadingStarted);
+
+        if (!loadingIsVisible()) {
+            return;
+        }
+
+        movieDetails.innerHTML = "";
+
         message.textContent = `Search results for "${query}"`;
         displayMovies(movies, results);
 
     } catch (error) {
+        await waitForLoading(loadingStarted);
+
+        if (!loadingIsVisible()) {
+            return;
+        }
+
+        movieDetails.innerHTML = "";
         message.textContent = error.message;
     }
 }
@@ -114,10 +188,12 @@ async function getRecommendations() {
 // ==========================================
 
 async function findSimilar(movieId, movieTitle) {
-    message.textContent = `Finding movies similar to ${movieTitle}...`;
+    const loadingStarted = Date.now();
+
+    showMovieLoading();
 
     results.innerHTML = "";
-    movieDetails.innerHTML = "";
+    message.textContent = "";
 
     try {
         const response = await fetch(`/api/recommend/${movieId}`);
@@ -129,6 +205,14 @@ async function findSimilar(movieId, movieTitle) {
             );
         }
 
+        await waitForLoading(loadingStarted);
+
+        if (!loadingIsVisible()) {
+            return;
+        }
+
+        movieDetails.innerHTML = "";
+
         message.textContent = `Movies similar to "${movieTitle}"`;
         displayMovies(movies, results);
 
@@ -138,6 +222,13 @@ async function findSimilar(movieId, movieTitle) {
         });
 
     } catch (error) {
+        await waitForLoading(loadingStarted);
+
+        if (!loadingIsVisible()) {
+            return;
+        }
+
+        movieDetails.innerHTML = "";
         message.textContent = error.message;
     }
 }
@@ -158,41 +249,14 @@ async function loadTrendingMovies() {
         displayMovies(movies, trendingMovies);
 
     } catch (error) {
-        trendingMovies.innerHTML =
-            "<p>Trending movies could not be loaded.</p>";
-    }
-}
-
-// ==========================================
-// HUSS HUSS HUSSS LOADING ANIMATION
-// ==========================================
-
-function showMovieLoading() {
-    movieDetails.innerHTML = `
-        <div class="cine-modal-overlay">
-            <div class="cine-modal-loading">
-
-                <div class="cine-loader"></div>
-
-                <div class="huss-animation">
-                    <span>HUSS</span>
-                    <span>HUSS</span>
-                    <span>HUSSS!</span>
-                </div>
-
-                <p>Preparing your cinematic experience...</p>
-
+        trendingMovies.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">✦</div>
+                <h3>Trending movies unavailable.</h3>
+                <p>Please refresh the page and try again.</p>
             </div>
-        </div>
-    `;
-
-    const overlay = movieDetails.querySelector(".cine-modal-overlay");
-
-    overlay.addEventListener("click", event => {
-        if (event.target === overlay) {
-            movieDetails.innerHTML = "";
-        }
-    });
+        `;
+    }
 }
 
 // ==========================================
@@ -200,6 +264,8 @@ function showMovieLoading() {
 // ==========================================
 
 async function showMovieDetails(movieId) {
+    const loadingStarted = Date.now();
+
     showMovieLoading();
 
     try {
@@ -210,6 +276,12 @@ async function showMovieDetails(movieId) {
             throw new Error(
                 movie.error || "Unable to load movie details."
             );
+        }
+
+        await waitForLoading(loadingStarted);
+
+        if (!loadingIsVisible()) {
+            return;
         }
 
         const backdrop = movie.backdrop_path
@@ -245,7 +317,8 @@ async function showMovieDetails(movieId) {
                         ${
                             poster
                             ? `<img class="cine-modal-poster"
-                                src="${poster}" alt="Movie poster">`
+                                src="${poster}"
+                                alt="${escapeHTML(movie.title)} poster">`
                             : ""
                         }
 
@@ -258,8 +331,13 @@ async function showMovieDetails(movieId) {
                             <h2>${escapeHTML(movie.title)}</h2>
 
                             <div class="cine-modal-rating">
-                                <span>★ ${Number(movie.vote_average || 0).toFixed(1)} / 10</span>
-                                <span>${escapeHTML(movie.release_date || "Release date unavailable")}</span>
+                                <span>
+                                    ★ ${Number(movie.vote_average || 0).toFixed(1)} / 10
+                                </span>
+
+                                <span>
+                                    ${escapeHTML(movie.release_date || "Release date unavailable")}
+                                </span>
                             </div>
 
                             <p class="cine-modal-genres">
@@ -268,7 +346,10 @@ async function showMovieDetails(movieId) {
 
                             <div class="cine-modal-facts">
                                 <span>⏱ ${movie.runtime || "N/A"} min</span>
-                                <span>🌐 ${escapeHTML(movie.original_language || "N/A").toUpperCase()}</span>
+
+                                <span>
+                                    🌐 ${escapeHTML(movie.original_language || "N/A").toUpperCase()}
+                                </span>
                             </div>
 
                             <h3>THE STORY</h3>
@@ -308,9 +389,26 @@ async function showMovieDetails(movieId) {
             });
 
     } catch (error) {
+        await waitForLoading(loadingStarted);
+
+        if (!loadingIsVisible()) {
+            return;
+        }
+
         movieDetails.innerHTML = `
-            <p class="movie-error">${escapeHTML(error.message)}</p>
+            <div class="cine-modal-overlay">
+                <div class="cine-modal-loading">
+                    <p class="movie-error">${escapeHTML(error.message)}</p>
+                    <button class="close-details">Close</button>
+                </div>
+            </div>
         `;
+
+        movieDetails
+            .querySelector(".close-details")
+            .addEventListener("click", () => {
+                movieDetails.innerHTML = "";
+            });
     }
 }
 
