@@ -28,9 +28,7 @@ button {
     cursor: pointer;
 }
 
-/* ==========================================
-   NAVIGATION
-========================================== */
+/* NAVIGATION */
 
 .navbar {
     width: 100%;
@@ -76,9 +74,7 @@ button {
     color: #a875ff;
 }
 
-/* ==========================================
-   HERO SECTION
-========================================== */
+/* HERO */
 
 .hero {
     min-height: 390px;
@@ -105,9 +101,7 @@ button {
     max-width: 550px;
 }
 
-/* ==========================================
-   SECTIONS
-========================================== */
+/* SECTIONS */
 
 .search-section,
 .results-section,
@@ -131,9 +125,7 @@ button {
     scroll-margin-top: 90px;
 }
 
-/* ==========================================
-   SEARCH
-========================================== */
+/* SEARCH */
 
 .search-box {
     display: flex;
@@ -179,9 +171,7 @@ button {
     min-height: 25px;
 }
 
-/* ==========================================
-   MOVIE GRID
-========================================== */
+/* MOVIE GRID */
 
 .movie-grid {
     display: grid;
@@ -243,9 +233,7 @@ button {
     background: #7545b5;
 }
 
-/* ==========================================
-   MOVIE DETAILS MODAL
-========================================== */
+/* MOVIE DETAILS MODAL */
 
 .cine-modal-overlay {
     position: fixed;
@@ -393,16 +381,14 @@ button {
     box-shadow: 0 8px 25px rgba(139, 72, 237, 0.45);
 }
 
-/* ==========================================
-   LOADING ANIMATION
-========================================== */
+/* HUSS HUSS HUSSS LOADING ANIMATION */
 
 .cine-modal-loading {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 20px;
+    gap: 25px;
     padding: 55px 45px;
     background: #14141e;
     border: 1px solid rgba(170, 112, 255, 0.35);
@@ -421,30 +407,34 @@ button {
     animation: cineSpin 0.7s linear infinite;
 }
 
-.huss-pulse {
+.huss-animation {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    height: 18px;
+    gap: 12px;
 }
 
-.huss-pulse span {
-    width: 7px;
-    height: 7px;
-    display: block;
-    border-radius: 50%;
-    background: #b17cff;
-    box-shadow: 0 0 12px rgba(177, 124, 255, 0.8);
-    animation: hussPulse 0.8s ease-in-out infinite;
+.huss-animation span {
+    display: inline-block;
+    color: #65527e;
+    font-family: "Outfit", sans-serif;
+    font-size: 23px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    animation: hussBlink 0.9s ease-in-out infinite;
+    text-shadow: none;
 }
 
-.huss-pulse span:nth-child(2) {
-    animation-delay: 0.15s;
+.huss-animation span:nth-child(1) {
+    animation-delay: 0s;
 }
 
-.huss-pulse span:nth-child(3) {
+.huss-animation span:nth-child(2) {
     animation-delay: 0.3s;
+}
+
+.huss-animation span:nth-child(3) {
+    animation-delay: 0.6s;
 }
 
 .cine-modal-loading p {
@@ -459,9 +449,7 @@ button {
     text-align: center;
 }
 
-/* ==========================================
-   ANIMATIONS
-========================================== */
+/* ANIMATIONS */
 
 @keyframes cineSpin {
     to {
@@ -469,15 +457,22 @@ button {
     }
 }
 
-@keyframes hussPulse {
+@keyframes hussBlink {
     0%, 100% {
+        color: #65527e;
         opacity: 0.35;
-        transform: scale(0.7);
+        transform: scale(0.88);
+        text-shadow: none;
     }
 
     50% {
+        color: #d9baff;
         opacity: 1;
-        transform: scale(1.35);
+        transform: scale(1.18);
+        text-shadow:
+            0 0 8px #a45cff,
+            0 0 20px #8d48ed,
+            0 0 35px rgba(164, 92, 255, 0.8);
     }
 }
 
@@ -503,9 +498,7 @@ button {
     }
 }
 
-/* ==========================================
-   FOOTER
-========================================== */
+/* FOOTER */
 
 footer {
     padding: 30px 8%;
@@ -515,9 +508,7 @@ footer {
     font-size: 13px;
 }
 
-/* ==========================================
-   RESPONSIVE DESIGN
-========================================== */
+/* RESPONSIVE DESIGN */
 
 @media (max-width: 700px) {
     .navbar {
@@ -585,7 +576,16 @@ footer {
     }
 
     .cine-modal-loading {
-        padding: 40px 30px;
+        padding: 40px 25px;
+    }
+
+    .huss-animation {
+        gap: 7px;
+    }
+
+    .huss-animation span {
+        font-size: 19px;
+        letter-spacing: 1px;
     }
 
     .search-box {
