@@ -11,6 +11,10 @@ const movieDetails = document.getElementById("movieDetails");
 const watchlistMovies = document.getElementById("watchlistMovies");
 const watchlistMessage = document.getElementById("watchlistMessage");
 
+const genreMessage = document.getElementById("genreMessage");
+const genreButtons = document.getElementById("genreButtons");
+const genreMovies = document.getElementById("genreMovies");
+
 let activeRequest = 0;
 
 function escapeHTML(value) {
@@ -55,7 +59,6 @@ function addToWatchlist(movie) {
 
 function removeFromWatchlist(movieId) {
     const updated = getWatchlist().filter(movie => movie.id !== movieId);
-
     saveWatchlist(updated);
     renderWatchlist();
     updateWatchlistButtons(movieId);
@@ -90,7 +93,6 @@ function renderWatchlist() {
     if (list.length === 0) {
         watchlistMessage.textContent =
             "Your watchlist is empty. Find a movie and save it here.";
-
         return;
     }
 
@@ -224,6 +226,8 @@ function createMovieCard(movie, type = "normal") {
 }
 
 function displayMovies(movies, container) {
+    if (!container) return;
+
     container.innerHTML = "";
 
     if (!movies || movies.length === 0) {
@@ -447,6 +451,8 @@ async function loadTrendingMovies() {
         displayMovies(movies, trendingMovies);
 
     } catch (error) {
+        if (!trendingMovies) return;
+
         trendingMovies.innerHTML = `
             <div class="empty-state">
                 <div class="empty-icon">✦</div>
@@ -454,6 +460,76 @@ async function loadTrendingMovies() {
                 <p>${escapeHTML(error.message)}</p>
             </div>
         `;
+    }
+}
+
+// GENRE DISCOVERY
+
+async function loadGenres() {
+    if (!genreButtons || !genreMovies || !genreMessage) return;
+
+    genreMessage.textContent = "Loading genres...";
+    genreButtons.innerHTML = "";
+
+    try {
+        const response = await fetch("/api/genres");
+        const genres = await response.json();
+
+        if (!response.ok) {
+            throw new Error(genres.error || "Could not load genres.");
+        }
+
+        genreButtons.innerHTML = "";
+
+        genres.forEach(genre => {
+            const button = document.createElement("button");
+
+            button.className = "genre-button";
+            button.textContent = genre.name;
+            button.dataset.genreId = genre.id;
+
+            button.addEventListener("click", () => {
+                discoverByGenre(genre.id, genre.name, button);
+            });
+
+            genreButtons.appendChild(button);
+        });
+
+        genreMessage.textContent = "Choose a genre to discover movies.";
+    } catch (error) {
+        genreMessage.textContent = error.message;
+    }
+}
+
+async function discoverByGenre(genreId, genreName, selectedButton) {
+    if (!genreMovies || !genreMessage) return;
+
+    document.querySelectorAll(".genre-button").forEach(button => {
+        button.classList.remove("active");
+    });
+
+    selectedButton.classList.add("active");
+
+    genreMessage.textContent = `Finding the best ${genreName} movies...`;
+    genreMovies.innerHTML = "";
+
+    try {
+        const response = await fetch(
+            `/api/discover?genre_id=${encodeURIComponent(genreId)}`
+        );
+
+        const movies = await response.json();
+
+        if (!response.ok) {
+            throw new Error(movies.error || "Could not discover movies.");
+        }
+
+        genreMessage.textContent = `${genreName} movies selected for you.`;
+
+        displayMovies(movies, genreMovies);
+
+    } catch (error) {
+        genreMessage.textContent = error.message;
     }
 }
 
@@ -476,3 +552,4 @@ document.addEventListener("keydown", event => {
 
 renderWatchlist();
 loadTrendingMovies();
+loadGenres();
