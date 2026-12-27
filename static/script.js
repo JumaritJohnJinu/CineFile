@@ -92,7 +92,6 @@ async function getRecommendations() {
         }
 
         message.textContent = `Search results for "${query}"`;
-
         displayMovies(movies, results);
 
     } catch (error) {
@@ -124,8 +123,12 @@ async function findSimilar(movieId, movieTitle) {
         }
 
         message.textContent = `Movies similar to "${movieTitle}"`;
-
         displayMovies(movies, results);
+
+        results.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
 
     } catch (error) {
         message.textContent = error.message;
@@ -139,7 +142,6 @@ async function findSimilar(movieId, movieTitle) {
 async function loadTrendingMovies() {
     try {
         const response = await fetch("/api/trending");
-
         const movies = await response.json();
 
         if (!response.ok) {
@@ -155,7 +157,7 @@ async function loadTrendingMovies() {
 }
 
 // ==========================================
-// MOVIE DETAIL PAGE
+// MOVIE DETAILS
 // ==========================================
 
 async function showMovieDetails(movieId) {
@@ -168,7 +170,6 @@ async function showMovieDetails(movieId) {
 
     try {
         const response = await fetch(`/api/movie/${movieId}`);
-
         const movie = await response.json();
 
         if (!response.ok) {
@@ -215,12 +216,11 @@ async function showMovieDetails(movieId) {
                     </p>
 
                     <p>
-                        <strong>Genres:</strong>
-                        ${genres}
+                        <strong>Genres:</strong> ${genres}
                     </p>
 
                     <p>
-                        <strong>Original language:</strong>
+                        <strong>Language:</strong>
                         ${movie.original_language || "Unknown"}
                     </p>
 
@@ -230,27 +230,24 @@ async function showMovieDetails(movieId) {
                         ${movie.overview || "No description available."}
                     </p>
 
-                    <button class="close-details"
-                        onclick="closeMovieDetails()">
-                        Close Details
+                    <button class="detail-similar-button">
+                        Find Similar Movies
                     </button>
 
                 </div>
             </div>
         `;
 
+        // Find Similar button inside movie details
+        movieDetails
+            .querySelector(".detail-similar-button")
+            .addEventListener("click", () => {
+                findSimilar(movie.id, movie.title);
+            });
+
     } catch (error) {
-        movieDetails.innerHTML =
-            `<p>${error.message}</p>`;
+        movieDetails.innerHTML = `<p>${error.message}</p>`;
     }
-}
-
-// ==========================================
-// CLOSE MOVIE DETAILS
-// ==========================================
-
-function closeMovieDetails() {
-    movieDetails.innerHTML = "";
 }
 
 // ==========================================
