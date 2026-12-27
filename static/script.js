@@ -11,7 +11,6 @@ const message = document.getElementById("message");
 const trendingMovies = document.getElementById("trendingMovies");
 const movieDetails = document.getElementById("movieDetails");
 
-// Safely display text received from the movie API
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
         "&": "&amp;",
@@ -165,33 +164,27 @@ async function loadTrendingMovies() {
 }
 
 // ==========================================
-// LOADING ANIMATION
+// HUSS HUSS HUSSS LOADING ANIMATION
 // ==========================================
 
 function showMovieLoading() {
     movieDetails.innerHTML = `
         <div class="cine-modal-overlay">
             <div class="cine-modal-loading">
+
                 <div class="cine-loader"></div>
 
-                <div class="huss-pulse">
-                    <span></span>
-                    <span></span>
-                    <span></span>
+                <div class="huss-animation">
+                    <span>HUSS</span>
+                    <span>HUSS</span>
+                    <span>HUSSS!</span>
                 </div>
 
-                <p>Loading movie...</p>
+                <p>Preparing your cinematic experience...</p>
+
             </div>
         </div>
     `;
-}
-
-// ==========================================
-// MOVIE DETAILS POPUP
-// ==========================================
-
-async function showMovieDetails(movieId) {
-    showMovieLoading();
 
     const overlay = movieDetails.querySelector(".cine-modal-overlay");
 
@@ -200,6 +193,14 @@ async function showMovieDetails(movieId) {
             movieDetails.innerHTML = "";
         }
     });
+}
+
+// ==========================================
+// MOVIE DETAILS POPUP
+// ==========================================
+
+async function showMovieDetails(movieId) {
+    showMovieLoading();
 
     try {
         const response = await fetch(`/api/movie/${movieId}`);
