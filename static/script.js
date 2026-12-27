@@ -1,5 +1,6 @@
 
 const IMAGE_URL = "https://image.tmdb.org/t/p/w500";
+const MIN_LOADING_TIME = 1800;
 
 const movieInput = document.getElementById("movieInput");
 const results = document.getElementById("results");
@@ -33,17 +34,39 @@ function showMovieLoading() {
 
 function hideMovieLoading() {
     const loader = movieDetails.querySelector(".cine-modal-loading");
+
     if (loader) {
         loader.remove();
     }
 }
 
-async function startLoadingRequest() {
+function startLoading() {
     activeRequest++;
-    const requestId = activeRequest;
+
+    const request = {
+        id: activeRequest,
+        startTime: Date.now()
+    };
+
     showMovieLoading();
 
-    return requestId;
+    return request;
+}
+
+async function finishLoading(request) {
+    const elapsed = Date.now() - request.startTime;
+    const remaining = MIN_LOADING_TIME - elapsed;
+
+    if (remaining > 0) {
+        await new Promise(resolve => setTimeout(resolve, remaining));
+    }
+
+    if (request.id !== activeRequest) {
+        return false;
+    }
+
+    hideMovieLoading();
+    return true;
 }
 
 function displayMovies(movies, container) {
@@ -69,10 +92,12 @@ function displayMovies(movies, container) {
             : "";
 
         card.innerHTML = `
-            ${poster
-                ? `<img class="movie-poster" src="${poster}" alt="${escapeHTML(movie.title)}">`
-                : `<div class="movie-poster">No poster</div>`
+            ${
+                poster
+                    ? `<img class="movie-poster" src="${poster}" alt="${escapeHTML(movie.title)}">`
+                    : `<div class="movie-poster">No poster</div>`
             }
+
             <div class="movie-info">
                 <h3>${escapeHTML(movie.title)}</h3>
                 <p>⭐ ${Number(movie.vote_average || 0).toFixed(1)}</p>
@@ -102,7 +127,7 @@ async function getRecommendations() {
         return;
     }
 
-    const requestId = await startLoadingRequest();
+    const request = startLoading();
 
     message.textContent = "";
     results.innerHTML = "";
@@ -118,24 +143,24 @@ async function getRecommendations() {
             throw new Error(movies.error || "Search failed.");
         }
 
-        if (requestId !== activeRequest) return;
+        const completed = await finishLoading(request);
+
+        if (!completed) return;
 
         message.textContent = `Search results for "${query}"`;
         displayMovies(movies, results);
 
     } catch (error) {
-        if (requestId === activeRequest) {
+        const completed = await finishLoading(request);
+
+        if (completed) {
             message.textContent = error.message;
-        }
-    } finally {
-        if (requestId === activeRequest) {
-            hideMovieLoading();
         }
     }
 }
 
 async function findSimilar(movieId, movieTitle) {
-    const requestId = await startLoadingRequest();
+    const request = startLoading();
 
     message.textContent = "";
     results.innerHTML = "";
@@ -148,24 +173,24 @@ async function findSimilar(movieId, movieTitle) {
             throw new Error(movies.error || "Could not find recommendations.");
         }
 
-        if (requestId !== activeRequest) return;
+        const completed = await finishLoading(request);
+
+        if (!completed) return;
 
         message.textContent = `Movies similar to "${movieTitle}"`;
         displayMovies(movies, results);
 
     } catch (error) {
-        if (requestId === activeRequest) {
+        const completed = await finishLoading(request);
+
+        if (completed) {
             message.textContent = error.message;
-        }
-    } finally {
-        if (requestId === activeRequest) {
-            hideMovieLoading();
         }
     }
 }
 
 async function showMovieDetails(movieId) {
-    const requestId = await startLoadingRequest();
+    const request = startLoading();
 
     try {
         const response = await fetch(`/api/movie/${movieId}`);
@@ -175,7 +200,9 @@ async function showMovieDetails(movieId) {
             throw new Error(movie.error || "Could not load movie details.");
         }
 
-        if (requestId !== activeRequest) return;
+        const completed = await finishLoading(request);
+
+        if (!completed) return;
 
         const poster = movie.poster_path
             ? IMAGE_URL + movie.poster_path
@@ -188,15 +215,18 @@ async function showMovieDetails(movieId) {
         movieDetails.innerHTML = `
             <div class="cine-modal-overlay" id="movieModal">
                 <div class="cine-modal">
+
                     <button class="close-details" id="closeDetails">×</button>
 
-                    ${poster
-                        ? `<img class="cine-modal-poster" src="${poster}" alt="${escapeHTML(movie.title)}">`
-                        : `<div class="cine-modal-poster"></div>`
+                    ${
+                        poster
+                            ? `<img class="cine-modal-poster" src="${poster}" alt="${escapeHTML(movie.title)}">`
+                            : `<div class="cine-modal-poster"></div>`
                     }
 
                     <div class="cine-modal-info">
                         <p class="cine-modal-label">CINEFILE PRESENTS</p>
+
                         <h2>${escapeHTML(movie.title)}</h2>
 
                         <p class="cine-modal-rating">
@@ -219,6 +249,7 @@ async function showMovieDetails(movieId) {
                             Find Similar Movies
                         </button>
                     </div>
+
                 </div>
             </div>
         `;
@@ -240,8 +271,9 @@ async function showMovieDetails(movieId) {
         });
 
     } catch (error) {
-        if (requestId === activeRequest) {
-            hideMovieLoading();
+        const completed = await finishLoading(request);
+
+        if (completed) {
             message.textContent = error.message;
         }
     }
