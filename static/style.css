@@ -1,835 +1,309 @@
 
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html {
-    scroll-behavior: smooth;
-}
-
-body {
-    background: #08080e;
-    color: #f5f3ff;
-    font-family: 'DM Sans', sans-serif;
-    overflow-x: hidden;
-}
-
-a {
-    text-decoration: none;
-    color: inherit;
-}
-
-button {
-    font-family: inherit;
-}
-
-/* NAVIGATION */
-
-.navbar {
-    height: 78px;
-    padding: 0 8%;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: rgba(8, 8, 14, 0.94);
-    border-bottom: 1px solid rgba(255,255,255,0.07);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    backdrop-filter: blur(18px);
-}
-
-.logo {
-    font-family: 'Outfit', sans-serif;
-    font-size: 28px;
-    font-weight: 900;
-    letter-spacing: 3px;
-}
-
-.logo span {
-    background: linear-gradient(120deg, #c4b5fd, #8b5cf6, #6d28d9);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-}
-
-.nav-links {
-    display: flex;
-    gap: 32px;
-}
-
-.nav-links a {
-    color: #aaa6b8;
-    font-size: 14px;
-    transition: 0.3s;
-}
-
-.nav-links a:hover,
-.nav-links .active {
-    color: #c4b5fd;
-}
-
-.nav-button {
-    background: #7c3aed;
-    padding: 12px 21px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 700;
-    transition: 0.3s;
-}
-
-.nav-button:hover,
-.primary-button:hover,
-.search-box button:hover {
-    background: #6d28d9;
-    transform: translateY(-2px);
-}
-
-/* OPENING HERO */
-
-.hero {
-    min-height: 620px;
-    padding: 100px 8%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    position: relative;
-    overflow: hidden;
-    background:
-        radial-gradient(ellipse at 78% 45%, rgba(124,58,237,0.23), transparent 38%),
-        radial-gradient(ellipse at 10% 100%, rgba(76,29,149,0.16), transparent 45%),
-        linear-gradient(115deg, #08080e 35%, #151025 100%);
-}
-
-.hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
-                      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
-    background-size: 55px 55px;
-    mask-image: linear-gradient(to right, transparent, black);
-    pointer-events: none;
-}
-
-.hero-content {
-    max-width: 650px;
-    position: relative;
-    z-index: 2;
-}
-
-.eyebrow {
-    color: #a78bfa;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    margin-bottom: 22px;
-}
-
-.hero h1 {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(52px, 7vw, 88px);
-    line-height: 1.02;
-    font-weight: 800;
-    letter-spacing: -3px;
-}
-
-.hero h1 span {
-    background: linear-gradient(100deg, #ddd6fe, #a78bfa, #7c3aed);
-    background-clip: text;
-    -webkit-background-clip: text;
-    color: transparent;
-}
-
-.hero-description {
-    color: #aaa6b8;
-    font-size: 16px;
-    line-height: 1.8;
-    max-width: 480px;
-    margin: 27px 0 32px;
-}
-
-.hero-actions {
-    display: flex;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.primary-button,
-.secondary-button {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    padding: 15px 23px;
-    border-radius: 8px;
-    font-size: 14px;
-    font-weight: 700;
-    transition: 0.3s;
-}
-
-.primary-button {
-    background: #7c3aed;
-    box-shadow: 0 8px 30px rgba(124,58,237,0.22);
-}
-
-.secondary-button {
-    border: 1px solid #51466d;
-    color: #ddd6fe;
-}
-
-.secondary-button:hover {
-    background: rgba(167,139,250,0.1);
-    border-color: #a78bfa;
-}
-
-.hero-note {
-    color: #8f899e;
-    font-size: 12px;
-    margin-top: 38px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.status-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #a78bfa;
-    box-shadow: 0 0 12px #a78bfa;
-}
-
-/* HERO DECORATION */
-
-.hero-decoration {
-    width: 390px;
-    height: 390px;
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.glow-circle {
-    width: 300px;
-    height: 300px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(139,92,246,0.35), transparent 70%);
-    filter: blur(15px);
-}
-
-.hero-symbol {
-    position: absolute;
-    font-family: 'Outfit', sans-serif;
-    font-size: 290px;
-    font-weight: 800;
-    color: rgba(167,139,250,0.12);
-    text-shadow: 0 0 90px rgba(139,92,246,0.45);
-}
-
-.floating-label {
-    position: absolute;
-    bottom: 30px;
-    right: 0;
-    font-size: 10px;
-    letter-spacing: 3px;
-    color: #a78bfa;
-    border: 1px solid rgba(167,139,250,0.25);
-    padding: 12px 16px;
-    border-radius: 30px;
-    background: rgba(15,12,25,0.65);
-}
-
-/* SEARCH */
-
-.search-section,
-.trending-section {
-    padding: 95px 8%;
-}
-
-.section-heading {
-    text-align: center;
-    margin-bottom: 40px;
-}
-
-.section-heading h2,
-.section-title-row h2,
-.watchlist-section h2 {
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(30px, 4vw, 45px);
-    margin-bottom: 13px;
-}
-
-.section-heading h2 span,
-.section-title-row h2 span,
-.watchlist-section h2 span {
-    color: #a78bfa;
-}
-
-.section-heading > p:last-child,
-.watchlist-section > p:last-child {
-    color: #938da2;
-    font-size: 14px;
-}
-
-.search-box {
-    max-width: 730px;
-    margin: auto;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px;
-    background: #15141e;
-    border: 1px solid #393047;
-    border-radius: 12px;
-    transition: 0.3s;
-}
-
-.search-box:focus-within {
-    border-color: #8b5cf6;
-    box-shadow: 0 0 28px rgba(139,92,246,0.13);
-}
-
-.search-icon {
-    font-size: 26px;
-    color: #a78bfa;
-    padding-left: 10px;
-}
-
-.search-box input {
-    flex: 1;
-    min-width: 0;
-    background: transparent;
-    border: none;
-    outline: none;
-    color: white;
-    font-family: inherit;
-    font-size: 14px;
-}
-
-.search-box input::placeholder {
-    color: #777183;
-}
-
-.search-box button {
-    background: #7c3aed;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    padding: 14px 22px;
-    cursor: pointer;
-    font-weight: 700;
-    transition: 0.3s;
-}
-
-.message {
-    text-align: center;
-    color: #c4b5fd;
-    margin: 24px 0;
-    min-height: 20px;
-}
-
-/* MOVIE GRID AND CARDS */
-
-.movie-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-    gap: 24px;
-    margin-top: 28px;
-}
-
-.movie-card {
-    background: #15141e;
-    border: 1px solid #292435;
-    border-radius: 14px;
-    overflow: hidden;
-    transition: transform 0.3s ease, border-color 0.3s ease;
-    cursor: pointer;
-}
-
-.movie-card:hover {
-    transform: translateY(-7px);
-    border-color: #8b5cf6;
-    box-shadow: 0 15px 35px rgba(0,0,0,0.3);
-}
-
-.movie-poster {
-    width: 100%;
-    height: 280px;
-    object-fit: cover;
-    display: block;
-    background: #222230;
-    color: white;
-}
-
-.movie-info {
-    padding: 15px;
-}
-
-.movie-info h3 {
-    color: white;
-    font-family: 'Outfit', sans-serif;
-    font-size: 17px;
-    margin-bottom: 10px;
-}
-
-.movie-info p {
-    color: #aaa6b8;
-    font-size: 13px;
-    margin-bottom: 8px;
-}
-
-.similar-button {
-    width: 100%;
-    margin-top: 12px;
-    padding: 11px;
-    border: none;
-    border-radius: 8px;
-    background: #7c3aed;
-    color: white;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background 0.2s ease;
-}
-
-.similar-button:hover {
-    background: #9b5cf6;
-}
-
-/* TRENDING */
-
-.section-title-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 20px;
-    flex-wrap: wrap;
-}
-
-.coming-soon {
-    font-size: 10px;
-    letter-spacing: 2px;
-    color: #a78bfa;
-    border: 1px solid #51466d;
-    border-radius: 20px;
-    padding: 10px 15px;
-}
-
-.empty-state {
-    text-align: center;
-    grid-column: 1 / -1;
-    padding: 55px 20px;
-    border: 1px dashed #393047;
-    border-radius: 12px;
-}
-
-.empty-icon {
-    color: #a78bfa;
-    font-size: 35px;
-    margin-bottom: 15px;
-}
-
-.empty-state h3 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 21px;
-    margin-bottom: 10px;
-}
-
-.empty-state p {
-    color: #938da2;
-    font-size: 13px;
-}
-
-/* WATCHLIST AND FOOTER */
-
-.watchlist-section {
-    margin: 30px 8% 90px;
-    text-align: center;
-    padding: 70px 20px;
-    border: 1px solid #332747;
-    border-radius: 18px;
-    background:
-        radial-gradient(ellipse at center, rgba(91,33,182,0.25), transparent 70%),
-        #11101a;
-}
-
-.footer {
-    border-top: 1px solid rgba(255,255,255,0.07);
-    padding: 35px 8%;
-    text-align: center;
-}
-
-.footer p {
-    color: #8f899e;
-    font-size: 12px;
-    margin-top: 12px;
-}
-
-.footer .logo {
-    font-size: 23px;
-}
-
-.copyright {
-    margin-top: 22px !important;
-}
-
-/* MOVIE DETAILS POPUP */
-
-.cine-modal-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 500;
-    background: rgba(0,0,0,0.82);
-    backdrop-filter: blur(10px);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 25px;
-    animation: cineFadeIn 0.25s ease;
-}
-
-.cine-modal {
-    width: min(850px, 100%);
-    max-height: 90vh;
-    overflow-y: auto;
-    position: relative;
-    display: grid;
-    grid-template-columns: 280px 1fr;
-    gap: 28px;
-    padding: 30px;
-    background: #15121f;
-    border: 1px solid rgba(167,139,250,0.3);
-    border-radius: 18px;
-    box-shadow: 0 25px 100px rgba(0,0,0,0.6);
-}
-
-.cine-modal-poster {
-    width: 100%;
-    border-radius: 12px;
-    object-fit: cover;
-    background: #242033;
-}
-
-.cine-modal-info {
-    padding: 8px 0;
-}
-
-.cine-modal-label {
-    color: #a78bfa;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 3px;
-    margin-bottom: 12px;
-}
-
-.cine-modal-info h2 {
-    font-family: 'Outfit', sans-serif;
-    font-size: 32px;
-    margin-bottom: 12px;
-}
-
-.cine-modal-rating {
-    color: #fbbf24;
-    margin-bottom: 16px;
-    font-size: 14px;
-}
-
-.cine-modal-genres,
-.cine-modal-facts {
-    color: #aaa6b8;
-    font-size: 12px;
-    line-height: 1.8;
-    margin-bottom: 13px;
-}
-
-.cine-modal-overview {
-    color: #c4bfce;
-    font-size: 14px;
-    line-height: 1.8;
-    margin: 18px 0;
-}
-
-.close-details {
-    position: absolute;
-    top: 13px;
-    right: 15px;
-    width: 34px;
-    height: 34px;
-    border: 1px solid #51466d;
-    border-radius: 50%;
-    background: #211b30;
-    color: white;
-    font-size: 21px;
-    cursor: pointer;
-}
-
-.detail-similar-button {
-    padding: 13px 20px;
-    background: linear-gradient(110deg, #7c3aed, #5b21b6);
-    border: none;
-    border-radius: 8px;
-    color: white;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-/* ONE-TIME HUSS LOADING ANIMATION */
-
-.cine-modal-loading {
-    position: fixed;
-    inset: 0;
-    z-index: 600;
-    background: rgba(7,6,12,0.92);
-    backdrop-filter: blur(10px);
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    gap: 22px;
-}
-
-.huss-animation {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(24px, 5vw, 38px);
-    font-weight: 900;
-    letter-spacing: 3px;
-}
-
-.huss-animation span {
-    color: #51466d;
-    animation: hussOnce 0.45s ease-out forwards;
-    opacity: 0.35;
-}
-
-.huss-animation span:nth-child(1) {
-    animation-delay: 0s;
-}
-
-.huss-animation span:nth-child(2) {
-    animation-delay: 0.45s;
-}
-
-.huss-animation span:nth-child(3) {
-    animation-delay: 0.9s;
-}
-
-@keyframes hussOnce {
-    0% {
-        color: #51466d;
-        opacity: 0.35;
-        text-shadow: none;
-    }
-    45% {
-        color: #ffffff;
-        opacity: 1;
-        text-shadow: 0 0 12px #a78bfa, 0 0 30px #7c3aed;
-    }
-    100% {
-        color: #a78bfa;
-        opacity: 1;
-        text-shadow: 0 0 12px rgba(139,92,246,0.5);
+const IMAGE_URL = "https://image.tmdb.org/t/p/w500";
+const MIN_LOADING_TIME = 1800;
+
+const movieInput = document.getElementById("movieInput");
+const results = document.getElementById("results");
+const message = document.getElementById("message");
+const trendingMovies = document.getElementById("trendingMovies");
+const movieDetails = document.getElementById("movieDetails");
+
+let activeRequest = 0;
+
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[character]);
+}
+
+function showMovieLoading() {
+    movieDetails.innerHTML = `
+        <div class="cine-modal-loading">
+            <div class="huss-animation">
+                <span>HUSS</span>
+                <span>HUSS</span>
+                <span>HUSSS!</span>
+            </div>
+        </div>
+    `;
+}
+
+function hideMovieLoading() {
+    const loader = movieDetails.querySelector(".cine-modal-loading");
+
+    if (loader) {
+        loader.remove();
     }
 }
 
-@keyframes cineFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+function startLoading() {
+    activeRequest++;
+
+    const request = {
+        id: activeRequest,
+        startTime: Date.now()
+    };
+
+    showMovieLoading();
+
+    return request;
 }
 
-/* RESPONSIVE DESIGN */
+async function finishLoading(request) {
+    const elapsed = Date.now() - request.startTime;
+    const remaining = MIN_LOADING_TIME - elapsed;
 
-@media (max-width: 800px) {
-    .navbar {
-        padding: 0 5%;
+    if (remaining > 0) {
+        await new Promise(resolve => setTimeout(resolve, remaining));
     }
 
-    .nav-links {
-        gap: 14px;
+    if (request.id !== activeRequest) {
+        return false;
     }
 
-    .nav-links a {
-        font-size: 12px;
-    }
-
-    .nav-button {
-        display: none;
-    }
-
-    .hero {
-        padding: 80px 6%;
-    }
-
-    .hero-decoration {
-        width: 220px;
-    }
-
-    .hero-symbol {
-        font-size: 190px;
-    }
-
-    .search-section,
-    .trending-section {
-        padding: 65px 6%;
-    }
+    hideMovieLoading();
+    return true;
 }
 
-@media (max-width: 600px) {
-    .navbar {
-        height: auto;
-        min-height: 72px;
-        flex-wrap: wrap;
-        gap: 12px;
-        padding: 15px 5%;
+function displayMovies(movies, container) {
+    container.innerHTML = "";
+
+    if (!movies || movies.length === 0) {
+        container.innerHTML = `
+            <div class="empty-state">
+                <div class="empty-icon">✦</div>
+                <h3>No movies found.</h3>
+                <p>Try searching for another movie.</p>
+            </div>
+        `;
+        return;
     }
 
-    .logo {
-        font-size: 23px;
+    movies.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "movie-card";
+
+        const poster = movie.poster_path
+            ? IMAGE_URL + movie.poster_path
+            : "";
+
+        card.innerHTML = `
+            ${
+                poster
+                    ? `<img class="movie-poster" src="${poster}" alt="${escapeHTML(movie.title)}">`
+                    : `<div class="movie-poster">No poster</div>`
+            }
+
+            <div class="movie-info">
+                <h3>${escapeHTML(movie.title)}</h3>
+                <p>⭐ ${Number(movie.vote_average || 0).toFixed(1)}</p>
+                <p>${escapeHTML(movie.release_date || "Release date unavailable")}</p>
+                <button class="similar-button">Find Similar</button>
+            </div>
+        `;
+
+        card.querySelector(".similar-button").addEventListener("click", event => {
+            event.stopPropagation();
+            findSimilar(movie.id, movie.title);
+        });
+
+        card.addEventListener("click", () => {
+            showMovieDetails(movie.id);
+        });
+
+        container.appendChild(card);
+    });
+}
+
+async function getRecommendations() {
+    const query = movieInput.value.trim();
+
+    if (!query) {
+        message.textContent = "Please enter a movie name.";
+        return;
     }
 
-    .nav-links {
-        width: 100%;
-        justify-content: space-between;
-        gap: 8px;
-    }
+    const request = startLoading();
 
-    .nav-links a {
-        font-size: 11px;
-    }
+    message.textContent = "";
+    results.innerHTML = "";
 
-    .hero {
-        min-height: 540px;
-        padding: 75px 6%;
-    }
+    try {
+        const response = await fetch(
+            `/api/search?query=${encodeURIComponent(query)}`
+        );
 
-    .hero h1 {
-        font-size: clamp(48px, 13vw, 68px);
-    }
+        const movies = await response.json();
 
-    .hero-decoration {
-        position: absolute;
-        right: -75px;
-        bottom: 0;
-        opacity: 0.4;
-    }
+        if (!response.ok) {
+            throw new Error(movies.error || "Search failed.");
+        }
 
-    .hero-description {
-        font-size: 14px;
-    }
+        const completed = await finishLoading(request);
 
-    .search-box {
-        flex-wrap: wrap;
-    }
+        if (!completed) return;
 
-    .search-box input {
-        flex: 1 1 70%;
-        padding: 10px 0;
-    }
+        message.textContent = `Search results for "${query}"`;
+        displayMovies(movies, results);
 
-    .search-box button {
-        width: 100%;
-    }
+    } catch (error) {
+        const completed = await finishLoading(request);
 
-    .movie-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
-    }
-
-    .movie-poster {
-        height: 220px;
-    }
-
-    .movie-info {
-        padding: 11px;
-    }
-
-    .movie-info h3 {
-        font-size: 14px;
-    }
-
-    .watchlist-section {
-        margin-left: 5%;
-        margin-right: 5%;
-    }
-
-    .cine-modal {
-        grid-template-columns: 1fr;
-        gap: 18px;
-        padding: 22px;
-    }
-
-    .cine-modal-poster {
-        max-height: 260px;
-        width: auto;
-        max-width: 100%;
-        margin: auto;
-    }
-
-    .cine-modal-info h2 {
-        font-size: 25px;
+        if (completed) {
+            message.textContent = error.message;
+        }
     }
 }
 
-/* HUSS ANIMATION - EXACTLY ONE SEQUENCE */
+async function findSimilar(movieId, movieTitle) {
+    const request = startLoading();
 
-.cine-modal-loading {
-    position: fixed;
-    inset: 0;
-    z-index: 600;
-    background: rgba(7, 6, 12, 0.94);
-    backdrop-filter: blur(10px);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
+    message.textContent = "";
+    results.innerHTML = "";
 
-.huss-animation {
-    display: flex;
-    gap: 14px;
-    font-family: 'Outfit', sans-serif;
-    font-size: clamp(24px, 5vw, 38px);
-    font-weight: 900;
-    letter-spacing: 2px;
-}
+    try {
+        const response = await fetch(`/api/recommend/${movieId}`);
+        const movies = await response.json();
 
-.huss-animation span {
-    color: #51466d;
-    opacity: 0.35;
-    animation: hussBlinkOnce 0.35s ease-in-out 1 forwards;
-}
+        if (!response.ok) {
+            throw new Error(movies.error || "Could not find recommendations.");
+        }
 
-.huss-animation span:nth-child(1) {
-    animation-delay: 0s;
-}
+        const completed = await finishLoading(request);
 
-.huss-animation span:nth-child(2) {
-    animation-delay: 0.45s;
-}
+        if (!completed) return;
 
-.huss-animation span:nth-child(3) {
-    animation-delay: 0.9s;
-}
+        message.textContent = `Movies similar to "${movieTitle}"`;
+        displayMovies(movies, results);
 
-@keyframes hussBlinkOnce {
-    0% {
-        color: #51466d;
-        opacity: 0.35;
-        text-shadow: none;
-    }
+    } catch (error) {
+        const completed = await finishLoading(request);
 
-    50% {
-        color: white;
-        opacity: 1;
-        text-shadow: 0 0 15px #a78bfa, 0 0 30px #7c3aed;
-    }
-
-    100% {
-        color: #a78bfa;
-        opacity: 1;
-        text-shadow: 0 0 12px #7c3aed;
+        if (completed) {
+            message.textContent = error.message;
+        }
     }
 }
+
+async function showMovieDetails(movieId) {
+    const request = startLoading();
+
+    try {
+        const response = await fetch(`/api/movie/${movieId}`);
+        const movie = await response.json();
+
+        if (!response.ok) {
+            throw new Error(movie.error || "Could not load movie details.");
+        }
+
+        const completed = await finishLoading(request);
+
+        if (!completed) return;
+
+        const poster = movie.poster_path
+            ? IMAGE_URL + movie.poster_path
+            : "";
+
+        const genres = movie.genres
+            ? movie.genres.map(genre => escapeHTML(genre.name)).join(" • ")
+            : "Not available";
+
+        movieDetails.innerHTML = `
+            <div class="cine-modal-overlay" id="movieModal">
+                <div class="cine-modal">
+
+                    <button class="close-details" id="closeDetails">×</button>
+
+                    ${
+                        poster
+                            ? `<img class="cine-modal-poster" src="${poster}" alt="${escapeHTML(movie.title)}">`
+                            : `<div class="cine-modal-poster"></div>`
+                    }
+
+                    <div class="cine-modal-info">
+                        <p class="cine-modal-label">CINEFILE PRESENTS</p>
+
+                        <h2>${escapeHTML(movie.title)}</h2>
+
+                        <p class="cine-modal-rating">
+                            ⭐ ${Number(movie.vote_average || 0).toFixed(1)} / 10
+                        </p>
+
+                        <p class="cine-modal-genres">${genres}</p>
+
+                        <p class="cine-modal-facts">
+                            Release date: ${escapeHTML(movie.release_date || "Unknown")}
+                            <br>
+                            Runtime: ${movie.runtime ? movie.runtime + " minutes" : "Unknown"}
+                        </p>
+
+                        <p class="cine-modal-overview">
+                            ${escapeHTML(movie.overview || "No description available.")}
+                        </p>
+
+                        <button class="detail-similar-button" id="detailSimilar">
+                            Find Similar Movies
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        `;
+
+        document.getElementById("closeDetails").addEventListener("click", () => {
+            activeRequest++;
+            movieDetails.innerHTML = "";
+        });
+
+        document.getElementById("movieModal").addEventListener("click", event => {
+            if (event.target.id === "movieModal") {
+                activeRequest++;
+                movieDetails.innerHTML = "";
+            }
+        });
+
+        document.getElementById("detailSimilar").addEventListener("click", () => {
+            findSimilar(movie.id, movie.title);
+        });
+
+    } catch (error) {
+        const completed = await finishLoading(request);
+
+        if (completed) {
+            message.textContent = error.message;
+        }
+    }
+}
+
+async function loadTrendingMovies() {
+    try {
+        const response = await fetch("/api/trending");
+        const movies = await response.json();
+
+        if (!response.ok) {
+            throw new Error("Could not load trending movies.");
+        }
+
+        displayMovies(movies, trendingMovies);
+
+    } catch (error) {
+        trendingMovies.innerHTML = `
+            <div class="empty-state">
+                <h3>Trending movies unavailable.</h3>
+                <p>Please try again later.</p>
+            </div>
+        `;
+    }
+}
+
+movieInput.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        getRecommendations();
+    }
+});
+
+loadTrendingMovies();
