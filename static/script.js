@@ -1,6 +1,6 @@
 
 // ==========================================
-// CINEFILE - MAIN JAVASCRIPT
+// CINEFILE - HUSS HUSS HUSSS EDITION
 // ==========================================
 
 const IMAGE_URL = "https://image.tmdb.org/t/p/w500";
@@ -12,8 +12,19 @@ const message = document.getElementById("message");
 const trendingMovies = document.getElementById("trendingMovies");
 const movieDetails = document.getElementById("movieDetails");
 
+// Safely display text received from the movie API
+function escapeHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
 // ==========================================
-// DISPLAY MOVIE CARDS
+// MOVIE CARDS
 // ==========================================
 
 function displayMovies(movies, container) {
@@ -35,14 +46,15 @@ function displayMovies(movies, container) {
         card.innerHTML = `
             ${
                 poster
-                ? `<img class="movie-poster" src="${poster}" alt="Movie poster">`
+                ? `<img class="movie-poster"
+                    src="${poster}" alt="Movie poster">`
                 : `<div class="movie-poster">No poster available</div>`
             }
 
             <div class="movie-info">
-                <h3>${movie.title}</h3>
-                <p>⭐ ${movie.vote_average?.toFixed(1) || "N/A"}</p>
-                <p>${movie.release_date || "Release date unavailable"}</p>
+                <h3>${escapeHTML(movie.title)}</h3>
+                <p>⭐ ${Number(movie.vote_average || 0).toFixed(1)}</p>
+                <p>${escapeHTML(movie.release_date || "Release date unavailable")}</p>
 
                 <button class="similar-button">
                     Find Similar
@@ -76,7 +88,7 @@ async function getRecommendations() {
         return;
     }
 
-    message.textContent = "Searching movies...";
+    message.textContent = "Searching the movie universe...";
     results.innerHTML = "";
     movieDetails.innerHTML = "";
 
@@ -110,10 +122,7 @@ async function findSimilar(movieId, movieTitle) {
     movieDetails.innerHTML = "";
 
     try {
-        const response = await fetch(
-            `/api/recommend/${movieId}`
-        );
-
+        const response = await fetch(`/api/recommend/${movieId}`);
         const movies = await response.json();
 
         if (!response.ok) {
@@ -136,7 +145,7 @@ async function findSimilar(movieId, movieTitle) {
 }
 
 // ==========================================
-// LOAD TRENDING MOVIES
+// TRENDING MOVIES
 // ==========================================
 
 async function loadTrendingMovies() {
@@ -157,11 +166,19 @@ async function loadTrendingMovies() {
 }
 
 // ==========================================
-// MOVIE DETAILS
+// HUSS HUSS HUSSS MOVIE POPUP
 // ==========================================
 
 async function showMovieDetails(movieId) {
-    movieDetails.innerHTML = "<p>Loading movie details...</p>";
+    movieDetails.innerHTML = `
+        <div class="cine-modal-overlay">
+            <div class="huss-burst">HUSS HUSS HUSSS!</div>
+            <div class="cine-modal-loading">
+                <div class="cine-loader"></div>
+                <p>Preparing your cinematic experience...</p>
+            </div>
+        </div>
+    `;
 
     movieDetails.scrollIntoView({
         behavior: "smooth",
@@ -182,63 +199,83 @@ async function showMovieDetails(movieId) {
             ? BACKDROP_URL + movie.backdrop_path
             : "";
 
+        const poster = movie.poster_path
+            ? IMAGE_URL + movie.poster_path
+            : "";
+
         const genres = movie.genres
-            ? movie.genres.map(genre => genre.name).join(", ")
+            ? movie.genres.map(genre => genre.name).join(" • ")
             : "Not available";
 
         movieDetails.innerHTML = `
-            <div class="detail-card">
+            <div class="cine-modal-overlay">
 
-                ${
-                    backdrop
-                    ? `<img class="detail-backdrop"
-                        src="${backdrop}"
-                        alt="Movie backdrop">`
-                    : ""
-                }
+                <div class="huss-burst">HUSS HUSS HUSSS!</div>
 
-                <div class="detail-content">
+                <section class="cine-modal">
 
-                    <h2>${movie.title}</h2>
+                    ${
+                        backdrop
+                        ? `<div class="cine-modal-backdrop"
+                            style="background-image: url('${backdrop}')"></div>`
+                        : ""
+                    }
 
-                    <p class="detail-rating">
-                        ⭐ ${movie.vote_average?.toFixed(1) || "N/A"} / 10
-                    </p>
+                    <div class="cine-modal-content">
 
-                    <p>
-                        <strong>Release date:</strong>
-                        ${movie.release_date || "Unknown"}
-                    </p>
+                        ${
+                            poster
+                            ? `<img class="cine-modal-poster"
+                                src="${poster}" alt="Movie poster">`
+                            : ""
+                        }
 
-                    <p>
-                        <strong>Runtime:</strong>
-                        ${movie.runtime || "Unknown"} minutes
-                    </p>
+                        <div class="cine-modal-info">
 
-                    <p>
-                        <strong>Genres:</strong> ${genres}
-                    </p>
+                            <span class="cine-modal-label">
+                                CINEFILE PRESENTS
+                            </span>
 
-                    <p>
-                        <strong>Language:</strong>
-                        ${movie.original_language || "Unknown"}
-                    </p>
+                            <h2>${escapeHTML(movie.title)}</h2>
 
-                    <h3>Movie Overview</h3>
+                            <div class="cine-modal-rating">
+                                <span>★ ${Number(movie.vote_average || 0).toFixed(1)} / 10</span>
+                                <span>${escapeHTML(movie.release_date || "Release date unavailable")}</span>
+                            </div>
 
-                    <p class="detail-overview">
-                        ${movie.overview || "No description available."}
-                    </p>
+                            <p class="cine-modal-genres">
+                                ${escapeHTML(genres)}
+                            </p>
 
-                    <button class="detail-similar-button">
-                        Find Similar Movies
-                    </button>
+                            <div class="cine-modal-facts">
+                                <span>⏱ ${movie.runtime || "N/A"} min</span>
+                                <span>🌐 ${escapeHTML(movie.original_language || "N/A").toUpperCase()}</span>
+                            </div>
 
-                </div>
+                            <h3>THE STORY</h3>
+
+                            <p class="cine-modal-overview">
+                                ${escapeHTML(movie.overview || "No description available.")}
+                            </p>
+
+                            <button class="detail-similar-button">
+                                ✦ Find Similar Movies
+                            </button>
+
+                        </div>
+                    </div>
+                </section>
             </div>
         `;
 
-        // Find Similar button inside movie details
+        const overlay = movieDetails.querySelector(".cine-modal-overlay");
+
+        overlay.addEventListener("click", event => {
+            if (event.target === overlay) {
+                movieDetails.innerHTML = "";
+            }
+        });
+
         movieDetails
             .querySelector(".detail-similar-button")
             .addEventListener("click", () => {
@@ -246,9 +283,21 @@ async function showMovieDetails(movieId) {
             });
 
     } catch (error) {
-        movieDetails.innerHTML = `<p>${error.message}</p>`;
+        movieDetails.innerHTML = `
+            <p class="movie-error">${escapeHTML(error.message)}</p>
+        `;
     }
 }
+
+// ==========================================
+// ESCAPE KEY CLOSES THE POPUP
+// ==========================================
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        movieDetails.innerHTML = "";
+    }
+});
 
 // ==========================================
 // ENTER KEY SEARCH
