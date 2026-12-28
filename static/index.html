@@ -6,12 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <meta name="description" content="CineFile - Discover incredible movies, explore genres, find similar films and build your personal watchlist.">
-
     <meta name="theme-color" content="#08080e">
 
     <title>CineFile | Discover Your Next Favourite</title>
-
-    <link rel="stylesheet" href="/static/style.css?v=6">
+    <link rel="stylesheet" href="/static/style.css?v=7">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
@@ -20,13 +18,13 @@
 
 <body>
 
-    <!-- NAVIGATION -->
-
     <header class="navbar">
         <a href="#home" class="logo">CINE<span>FILE</span></a>
+
         <nav class="nav-links">
             <a href="#home" class="active">Home</a>
             <a href="#discover">Discover</a>
+            <a href="#ai-taste">AI Matcher</a>
             <a href="#genres">Genres</a>
             <a href="#trending">Trending</a>
             <a href="#watchlist">My Watchlist</a>
@@ -35,13 +33,10 @@
         <a href="#discover" class="nav-button">Explore Movies</a>
     </header>
 
-
     <main>
 
-        <!-- HERO SECTION -->
-
+        <!-- HERO -->
         <section class="hero" id="home">
-
             <div class="hero-content">
                 <p class="eyebrow">YOUR PERSONAL MOVIE UNIVERSE</p>
 
@@ -63,15 +58,14 @@
                     <a href="#trending" class="secondary-button">
                         Explore Trending
                     </a>
-
                 </div>
 
                 <div class="hero-note">
                     <span class="status-dot"></span>
                     A world of movies, made for you.
                 </div>
-
             </div>
+
             <div class="hero-decoration">
                 <div class="glow-circle"></div>
                 <div class="hero-symbol">C</div>
@@ -79,17 +73,13 @@
                     YOUR NEXT FAVOURITE AWAITS
                 </div>
             </div>
-
         </section>
 
-
         <!-- MOVIE SEARCH -->
-
         <section class="search-section" id="discover">
-
             <div class="section-heading">
-
                 <p class="eyebrow">THE MOVIE EXPERIENCE</p>
+
                 <h2>
                     What are you <span>in the mood for?</span>
                 </h2>
@@ -97,12 +87,11 @@
                 <p>
                     Search for a movie and discover films you might love.
                 </p>
-
             </div>
 
             <div class="search-box">
-
                 <span class="search-icon">⌕</span>
+
                 <input
                     type="text"
                     id="movieInput"
@@ -118,32 +107,129 @@
                 >
                     Find Movies
                 </button>
-
             </div>
+
             <p id="message" class="message" aria-live="polite"></p>
 
             <div id="results" class="movie-grid"></div>
-
             <div id="movieDetails" class="movie-details"></div>
-
         </section>
 
-
-        <!-- GENRE DISCOVERY -->
-
-        <section class="genre-section" id="genres">
+        <!-- AI TASTE MATCHER -->
+        <section class="ai-taste-section" id="ai-taste">
 
             <div class="section-heading">
+                <p class="eyebrow">YOUR TASTE. OUR INTELLIGENCE.</p>
 
+                <h2>
+                    Discover your next <span>obsession.</span>
+                </h2>
+
+                <p>
+                    Select movies you love. Our AI will study your choices
+                    and discover movies that match your taste.
+                </p>
+            </div>
+
+            <div class="ai-taste-panel">
+
+                <div class="ai-taste-intro">
+                    <div class="ai-taste-icon">✦</div>
+
+                    <div>
+                        <h3>AI Taste Matcher</h3>
+                        <p>
+                            Choose at least 3 and up to 10 favourite movies.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="ai-movie-search">
+                    <input
+                        type="text"
+                        id="tasteMovieInput"
+                        placeholder="Search for your favourite movies..."
+                        autocomplete="off"
+                    >
+
+                    <button
+                        type="button"
+                        id="tasteSearchButton"
+                    >
+                        Search
+                    </button>
+                </div>
+
+                <p
+                    id="tasteSearchMessage"
+                    class="message"
+                    aria-live="polite"
+                >
+                    Search for movies and add your favourites below.
+                </p>
+
+                <div
+                    id="tasteSearchResults"
+                    class="movie-grid ai-taste-grid"
+                ></div>
+
+                <div class="ai-selected-heading">
+                    <div>
+                        <h3>Your Favourite Movies</h3>
+                        <p>
+                            These movies help the AI understand your taste.
+                        </p>
+                    </div>
+
+                    <span id="tasteSelectedCount">0 / 10 selected</span>
+                </div>
+
+                <div
+                    id="tasteSelectedMovies"
+                    class="movie-grid ai-taste-grid"
+                >
+                    <div class="empty-state">
+                        <div class="empty-icon">✦</div>
+                        <h3>Your collection starts here.</h3>
+                        <p>Search and add movies you really enjoy.</p>
+                    </div>
+                </div>
+
+                <button
+                    type="button"
+                    id="analyseTasteButton"
+                    class="ai-analyse-button"
+                    disabled
+                >
+                    ✦ Analyse My Taste
+                </button>
+
+                <p
+                    id="tasteAnalysisMessage"
+                    class="message"
+                    aria-live="polite"
+                ></p>
+
+                <div
+                    id="tasteResults"
+                    class="ai-results"
+                ></div>
+
+            </div>
+        </section>
+
+        <!-- GENRES -->
+        <section class="genre-section" id="genres">
+            <div class="section-heading">
                 <p class="eyebrow">EXPLORE BY MOOD</p>
 
                 <h2>
                     Discover by <span>Genre.</span>
                 </h2>
+
                 <p>
                     Choose what you feel like watching today.
                 </p>
-
             </div>
 
             <p
@@ -158,58 +244,43 @@
                 id="genreButtons"
                 class="genre-buttons"
             ></div>
+
             <div
                 id="genreMovies"
                 class="movie-grid"
             ></div>
-
         </section>
 
-
-        <!-- TRENDING MOVIES -->
-
+        <!-- TRENDING -->
         <section class="trending-section" id="trending">
-
             <div class="section-title-row">
-
                 <div>
-
                     <p class="eyebrow">EXPLORE THE COLLECTION</p>
 
                     <h2>
                         Trending <span>Now</span>
                     </h2>
-
                 </div>
+
                 <span class="coming-soon">
                     EXPLORE POPULAR MOVIES
                 </span>
-
             </div>
 
             <div
                 id="trendingMovies"
                 class="movie-grid"
             >
-
                 <div class="empty-state">
-
                     <div class="empty-icon">✦</div>
-
                     <h3>Your next movie is waiting.</h3>
-
                     <p>Loading the latest movies...</p>
-
                 </div>
-
             </div>
-
         </section>
 
         <!-- WATCHLIST -->
-
         <section class="watchlist-section" id="watchlist">
-
             <p class="eyebrow">KEEP YOUR FAVOURITES CLOSE</p>
 
             <h2>
@@ -229,11 +300,8 @@
 
     </main>
 
-
     <!-- FOOTER -->
-
     <footer class="footer">
-
         <a href="#home" class="logo">
             CINE<span>FILE</span>
         </a>
@@ -243,13 +311,10 @@
         <p class="copyright">
             © 2026 CineFile. Made for movie lovers.
         </p>
-
     </footer>
 
-
-    <!-- JAVASCRIPT -->
-
-    <script src="/static/script.js?v=7"></script>
+    <script src="/static/script.js?v=8"></script>
 
 </body>
 </html>
+
