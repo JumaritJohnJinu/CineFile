@@ -17,8 +17,22 @@ const genreMessage = document.getElementById("genreMessage");
 const genreButtons = document.getElementById("genreButtons");
 const genreMovies = document.getElementById("genreMovies");
 
+// AI TASTE MATCHER ELEMENTS
+
+const tasteMovieInput = document.getElementById("tasteMovieInput");
+const tasteSearchButton = document.getElementById("tasteSearchButton");
+const tasteSearchMessage = document.getElementById("tasteSearchMessage");
+const tasteSearchResults = document.getElementById("tasteSearchResults");
+const tasteSelectedCount = document.getElementById("tasteSelectedCount");
+const tasteSelectedMovies = document.getElementById("tasteSelectedMovies");
+const analyseTasteButton = document.getElementById("analyseTasteButton");
+const tasteAnalysisMessage = document.getElementById("tasteAnalysisMessage");
+const tasteResults = document.getElementById("tasteResults");
+
 let activeRequest = 0;
 let selectedGenreId = null;
+let selectedTasteMovies = [];
+let tasteSearchRequest = 0;
 
 function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, character => ({
@@ -905,6 +919,573 @@ async function selectGenre(genreId, genreName) {
     }
 }
 
+// ==========================================
+// CINEFILE AI TASTE MATCHER
+// ==========================================
+
+function addTasteMatcherStyles() {
+    if (document.getElementById("cinefile-taste-styles")) return;
+
+    const style = document.createElement("style");
+    style.id = "cinefile-taste-styles";
+
+    style.textContent = `
+        .taste-search-grid,
+        .taste-selected-grid,
+        .taste-recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .taste-movie-card {
+            background: rgba(255,255,255,.045);
+            border: 1px solid rgba(167,139,250,.18);
+            border-radius: 14px;
+            padding: 10px;
+            overflow: hidden;
+            transition: transform .2s ease, border-color .2s ease;
+        }
+
+        .taste-movie-card:hover {
+            transform: translateY(-4px);
+            border-color: #a78bfa;
+        }
+
+        .taste-movie-card img {
+            width: 100%;
+            aspect-ratio: 2 / 3;
+            object-fit: cover;
+            border-radius: 9px;
+            display: block;
+            background: rgba(255,255,255,.06);
+        }
+
+        .taste-movie-card h4 {
+            margin: 10px 0 5px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        .taste-movie-card p {
+            font-size: 12px;
+            opacity: .75;
+            margin: 5px 0 10px;
+        }
+
+        .taste-action-button {
+            width: 100%;
+            padding: 9px 10px;
+            border: 0;
+            border-radius: 8px;
+            background: #7650c9;
+            color: white;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .taste-action-button:hover {
+            background: #926be6;
+        }
+
+        .taste-action-button:disabled {
+            opacity: .55;
+            cursor: not-allowed;
+        }
+
+        .taste-remove-button {
+            background: rgba(239,68,68,.15);
+            color: #fca5a5;
+        }
+
+        .taste-reason {
+            font-size: 13px;
+            line-height: 1.6;
+            opacity: .85;
+            margin-top: 10px;
+        }
+
+        .taste-profile-box {
+            background: rgba(139,92,246,.1);
+            border: 1px solid rgba(167,139,250,.3);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .taste-profile-box h3 {
+            margin-top: 0;
+        }
+
+        .taste-chip-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .taste-chip {
+            display: inline-block;
+            padding: 7px 12px;
+            border-radius: 20px;
+            background: rgba(167,139,250,.17);
+            border: 1px solid rgba(167,139,250,.25);
+            font-size: 12px;
+        }
+
+        .taste-section-heading {
+            margin-top: 25px;
+        }
+
+        .taste-empty-poster {
+            aspect-ratio: 2 / 3;
+            display: grid;
+            place-items: center;
+            border-radius: 9px;
+            background: rgba(139,92,246,.12);
+            color: #c4b5fd;
+        }
+
+        @media (max-width: 480px) {
+            .taste-search-grid,
+            .taste-selected-grid,
+            .taste-recommendation-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+}
+
+function renderTasteSelectedMovies() {
+    if (!tasteSelectedMovies || !tasteSelectedCount) return;
+
+    tasteSelectedMovies.innerHTML = "";
+
+    tasteSelectedCount.textContent =
+        `${selectedTasteMovies.length} / 10 movies selected`;
+
+    if (selectedTasteMovies.length === 0) {
+        tasteSelectedMovies.innerHTML = `
+            <p class="taste-empty-message">
+                Your selected movies will appear here.
+            </p>
+        `;
+    }
+
+    selectedTasteMovies.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "taste-movie-card";
+
+        const poster = movie.poster_path
+            ? IMAGE_URL + movie.poster_path
+            : "";
+
+        card.innerHTML = `
+            ${
+                poster
+                    ? `<img src="${poster}" alt="${escapeHTML(movie.title)}" loading="lazy">`
+                    : `<div class="taste-empty-poster">No poster</div>`
+            }
+            <h4>${escapeHTML(movie.title)}</h4>
+            <p>⭐ ${Number(movie.vote_average || 0).toFixed(1)}</p>
+            <button class="taste-action-button taste-remove-button" type="button">
+                Remove
+            </button>
+        `;
+
+        card.querySelector("button").addEventListener("click", () => {
+            selectedTasteMovies = selectedTasteMovies.filter(
+                item => item.id !== movie.id
+            );
+
+            renderTasteSelectedMovies();
+            renderTasteSearchResults();
+        });
+
+        tasteSelectedMovies.appendChild(card);
+    });
+
+    if (analyseTasteButton) {
+        analyseTasteButton.disabled = selectedTasteMovies.length < 3;
+    }
+}
+
+function renderTasteSearchResults(movies) {
+    if (!tasteSearchResults) return;
+
+    if (movies) {
+        tasteSearchResults.dataset.movies = JSON.stringify(movies);
+    }
+
+    let searchMovies = [];
+
+    try {
+        searchMovies = JSON.parse(tasteSearchResults.dataset.movies || "[]");
+    } catch {
+        searchMovies = [];
+    }
+
+    tasteSearchResults.innerHTML = "";
+
+    if (!searchMovies.length) return;
+
+    const grid = document.createElement("div");
+    grid.className = "taste-search-grid";
+
+    searchMovies.forEach(movie => {
+        const alreadySelected = selectedTasteMovies.some(
+            item => item.id === movie.id
+        );
+
+        const card = document.createElement("div");
+        card.className = "taste-movie-card";
+
+        const poster = movie.poster_path
+            ? IMAGE_URL + movie.poster_path
+            : "";
+
+        card.innerHTML = `
+            ${
+                poster
+                    ? `<img src="${poster}" alt="${escapeHTML(movie.title)}" loading="lazy">`
+                    : `<div class="taste-empty-poster">No poster</div>`
+            }
+            <h4>${escapeHTML(movie.title || "Untitled")}</h4>
+            <p>⭐ ${Number(movie.vote_average || 0).toFixed(1)}
+                · ${escapeHTML((movie.release_date || "").slice(0, 4) || "Unknown")}
+            </p>
+            <button class="taste-action-button" type="button"
+                ${alreadySelected || selectedTasteMovies.length >= 10 ? "disabled" : ""}>
+                ${
+                    alreadySelected
+                        ? "✓ Selected"
+                        : selectedTasteMovies.length >= 10
+                            ? "Maximum reached"
+                            : "+ Add Movie"
+                }
+            </button>
+        `;
+
+        card.querySelector("button").addEventListener("click", () => {
+            addTasteMovie(movie);
+        });
+
+        grid.appendChild(card);
+    });
+
+    tasteSearchResults.appendChild(grid);
+}
+
+function addTasteMovie(movie) {
+    if (!movie || !movie.id) return;
+
+    if (selectedTasteMovies.some(item => item.id === movie.id)) {
+        return;
+    }
+
+    if (selectedTasteMovies.length >= 10) {
+        if (tasteSearchMessage) {
+            tasteSearchMessage.textContent =
+                "You can select a maximum of 10 movies.";
+        }
+        return;
+    }
+
+    selectedTasteMovies.push({
+        id: movie.id,
+        title: movie.title || "Untitled",
+        poster_path: movie.poster_path || null,
+        release_date: movie.release_date || "",
+        vote_average: movie.vote_average || 0
+    });
+
+    if (tasteSearchMessage) {
+        tasteSearchMessage.textContent =
+            `${movie.title} added to your selection.`;
+    }
+
+    renderTasteSelectedMovies();
+    renderTasteSearchResults();
+}
+
+async function searchTasteMovies() {
+    if (!tasteMovieInput || !tasteSearchResults) return;
+
+    const query = tasteMovieInput.value.trim();
+
+    if (!query) {
+        if (tasteSearchMessage) {
+            tasteSearchMessage.textContent = "Enter a movie name to search.";
+        }
+        return;
+    }
+
+    const requestId = ++tasteSearchRequest;
+
+    if (tasteSearchButton) {
+        tasteSearchButton.disabled = true;
+    }
+
+    if (tasteSearchMessage) {
+        tasteSearchMessage.textContent = "Searching movies...";
+    }
+
+    tasteSearchResults.innerHTML = "";
+
+    try {
+        const response = await fetch(
+            `/api/search?query=${encodeURIComponent(query)}`
+        );
+
+        const movies = await response.json();
+
+        if (!response.ok) {
+            throw new Error(movies.error || "Movie search failed.");
+        }
+
+        if (requestId !== tasteSearchRequest) return;
+
+        if (!Array.isArray(movies) || movies.length === 0) {
+            tasteSearchMessage.textContent =
+                "No movies found. Try another title.";
+            return;
+        }
+
+        tasteSearchMessage.textContent =
+            `Found ${movies.length} movies. Select the ones you love.`;
+
+        renderTasteSearchResults(movies);
+
+    } catch (error) {
+        if (requestId === tasteSearchRequest && tasteSearchMessage) {
+            tasteSearchMessage.textContent = error.message;
+        }
+    } finally {
+        if (requestId === tasteSearchRequest && tasteSearchButton) {
+            tasteSearchButton.disabled = false;
+        }
+    }
+}
+
+function renderTasteRecommendations(data) {
+    if (!tasteResults) return;
+
+    const summary =
+        data.taste_summary ||
+        data.summary ||
+        "Your movie preferences have been analysed.";
+
+    const genres = Array.isArray(data.preferred_genres)
+        ? data.preferred_genres
+        : [];
+
+    const themes = Array.isArray(data.themes)
+        ? data.themes
+        : [];
+
+    const recommendations = Array.isArray(data.recommendations)
+        ? data.recommendations
+        : [];
+
+    tasteResults.innerHTML = `
+        <div class="taste-profile-box">
+            <h3>✦ Your Movie Taste Profile</h3>
+            <p>${escapeHTML(summary)}</p>
+
+            ${
+                genres.length
+                    ? `
+                        <h4>Genres you may enjoy</h4>
+                        <div class="taste-chip-list">
+                            ${genres.map(genre =>
+                                `<span class="taste-chip">${escapeHTML(genre)}</span>`
+                            ).join("")}
+                        </div>
+                    `
+                    : ""
+            }
+
+            ${
+                themes.length
+                    ? `
+                        <h4>Stories and themes you like</h4>
+                        <div class="taste-chip-list">
+                            ${themes.map(theme =>
+                                `<span class="taste-chip">${escapeHTML(theme)}</span>`
+                            ).join("")}
+                        </div>
+                    `
+                    : ""
+            }
+        </div>
+
+        <h3 class="taste-section-heading">Your Personalised Recommendations</h3>
+
+        <div class="taste-recommendation-grid" id="tasteRecommendationGrid"></div>
+    `;
+
+    const grid = document.getElementById("tasteRecommendationGrid");
+
+    if (!recommendations.length) {
+        grid.innerHTML = `
+            <p>No recommendations were returned. Please try again.</p>
+        `;
+        return;
+    }
+
+    recommendations.forEach(movie => {
+        const card = document.createElement("div");
+        card.className = "taste-movie-card";
+
+        const poster = movie.poster_path
+            ? IMAGE_URL + movie.poster_path
+            : "";
+
+        card.innerHTML = `
+            ${
+                poster
+                    ? `<img src="${poster}" alt="${escapeHTML(movie.title)}" loading="lazy">`
+                    : `<div class="taste-empty-poster">No poster</div>`
+            }
+
+            <h4>${escapeHTML(movie.title || "Untitled")}</h4>
+
+            <p>
+                ⭐ ${Number(movie.vote_average || 0).toFixed(1)}
+                · ${escapeHTML((movie.release_date || "").slice(0, 4) || "Unknown")}
+            </p>
+
+            <div class="taste-reason">
+                <strong>Why AI picked this:</strong>
+                <p>${escapeHTML(movie.ai_reason || "This movie matches your selected preferences.")}</p>
+            </div>
+
+            <button class="taste-action-button taste-watchlist-button" type="button">
+                ${isInWatchlist(movie.id) ? "✓ Added to Watchlist" : "+ Add to Watchlist"}
+            </button>
+
+            <button class="taste-action-button taste-details-button" type="button">
+                View Movie Details
+            </button>
+        `;
+
+        card.querySelector(".taste-watchlist-button")
+            .addEventListener("click", event => {
+                event.stopPropagation();
+                toggleWatchlist(movie);
+
+                event.currentTarget.textContent = isInWatchlist(movie.id)
+                    ? "✓ Added to Watchlist"
+                    : "+ Add to Watchlist";
+            });
+
+        card.querySelector(".taste-details-button")
+            .addEventListener("click", () => {
+                showMovieDetails(movie.id);
+            });
+
+        card.addEventListener("click", () => {
+            showMovieDetails(movie.id);
+        });
+
+        grid.appendChild(card);
+    });
+}
+
+async function analyseMovieTaste() {
+    if (selectedTasteMovies.length < 3) {
+        if (tasteAnalysisMessage) {
+            tasteAnalysisMessage.textContent =
+                "Please select at least 3 movies before analysing.";
+        }
+        return;
+    }
+
+    if (tasteAnalysisMessage) {
+        tasteAnalysisMessage.textContent =
+            "✦ AI is studying your movie taste. This may take a little while...";
+    }
+
+    if (tasteResults) {
+        tasteResults.innerHTML = "";
+    }
+
+    if (analyseTasteButton) {
+        analyseTasteButton.disabled = true;
+        analyseTasteButton.textContent = "Analysing Your Taste...";
+    }
+
+    try {
+        const response = await fetch("/api/ai-taste", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                movie_ids: selectedTasteMovies.map(movie => movie.id)
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.error || "AI could not analyse your movie taste."
+            );
+        }
+
+        renderTasteRecommendations(data);
+
+        if (tasteAnalysisMessage) {
+            tasteAnalysisMessage.textContent =
+                "Your personalised movie recommendations are ready!";
+        }
+
+        if (tasteResults) {
+            tasteResults.scrollIntoView({
+                behavior: "smooth",
+                block: "start"
+            });
+        }
+
+    } catch (error) {
+        if (tasteAnalysisMessage) {
+            tasteAnalysisMessage.textContent =
+                `Something went wrong: ${error.message}`;
+        }
+    } finally {
+        if (analyseTasteButton) {
+            analyseTasteButton.disabled = selectedTasteMovies.length < 3;
+            analyseTasteButton.textContent = "Analyse My Movie Taste ✦";
+        }
+    }
+}
+
+function setupTasteMatcher() {
+    addTasteMatcherStyles();
+
+    if (!tasteMovieInput || !tasteSearchButton) return;
+
+    renderTasteSelectedMovies();
+
+    tasteSearchButton.addEventListener("click", searchTasteMovies);
+
+    tasteMovieInput.addEventListener("keydown", event => {
+        if (event.key === "Enter") {
+            searchTasteMovies();
+        }
+    });
+
+    if (analyseTasteButton) {
+        analyseTasteButton.addEventListener("click", analyseMovieTaste);
+    }
+}
+
 // KEYBOARD SUPPORT
 
 if (movieInput) {
@@ -927,3 +1508,4 @@ document.addEventListener("keydown", event => {
 renderWatchlist();
 loadTrendingMovies();
 loadGenres();
+setupTasteMatcher();
